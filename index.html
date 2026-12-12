@@ -407,6 +407,8 @@ const setTheme = (t) => {
   document.body.className = t;
   /* la barra del celular toma el color del fondo */
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = t === 'sol' ? '#f3f3ef' : '#1b1d21';
+  /* en el APK de Android, las barras del celular toman el mismo color */
+  try { if (window.AndroidBar) window.AndroidBar.set(t === 'sol' ? '#f3f3ef' : '#1b1d21', t === 'sol'); } catch (e) {}
   /* el botón muestra el modo en que está: sol (pantalla clara) o luna (pantalla oscura) */
   $('theme').innerHTML = t === 'sol' ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
   $('theme').setAttribute('aria-label', t === 'sol' ? 'Modo sol, pantalla clara. Tocar para pasar a pantalla oscura' : 'Modo sombra, pantalla oscura. Tocar para pasar a pantalla clara');
@@ -2218,6 +2220,15 @@ cvRender();
   });
   window.addEventListener('appinstalled', () => { box.hidden = false; document.getElementById('instb').hidden = true; msg.textContent = '✓ Instalada. Ya puede abrirla desde el ícono del celular.'; });
 }
+
+/* APK de Android: el botón atrás cierra el teclado o vuelve a la calculadora; en la calculadora sale de la app */
+window.appBack = () => {
+  const kp = document.getElementById('kp');
+  if (kp && !kp.hidden) { document.getElementById('kpok').click(); return true; }
+  const scr = document.querySelector('.scr.show');
+  if (scr && scr.id !== 's-calc') { const b = scr.querySelector('[data-go="calc"]'); if (b) { b.click(); return true; } }
+  return false;
+};
 
 /* sin internet: el service worker guarda la app en el celular la primera vez que se abre */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
