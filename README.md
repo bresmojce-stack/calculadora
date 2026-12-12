@@ -151,6 +151,14 @@ Estos celulares bloquean por defecto que Chrome ponga íconos en la pantalla de 
 
 Después de instalarla, ya funciona sin señal.
 
+**APK para Android (para pasar por WhatsApp)**
+Para celulares que no dejan instalar desde el navegador hay un APK con la app adentro (funciona sin internet desde el primer momento):
+- Enlace fijo: https://github.com/bresmojce-stack/calculadora/releases/latest/download/calculadora-de-obra.apk
+- Al abrirlo, Android pide permiso para «instalar apps desconocidas» (de WhatsApp, Chrome o Archivos): se da una vez.
+- Cada vez que se cambia la app, GitHub arma un APK nuevo solo (archivo `.github/workflows/apk.yml`). Para actualizar se instala el nuevo encima, sin desinstalar.
+- El APK va firmado con una llave que GitHub guarda cifrada en el lanzamiento «firma», con la clave del secreto `APK_PASS` (Settings → Secrets and variables → Actions). **No borre ese lanzamiento ni pierda la clave**: sin ellos los celulares no aceptan las actualizaciones y habría que desinstalar e instalar de nuevo.
+- En iPhone no existen los APK: se instala desde Safari.
+
 **Para recibir una versión nueva:** abra la app con internet, ciérrela y vuelva a abrirla.
 El número de versión aparece abajo en la pantalla principal.
 
@@ -240,6 +248,8 @@ Se construyó paso a paso según las pruebas en campo:
 | `sw.js` | Guarda la app en el celular para usarla sin internet |
 | `fonts/` | Letras de la app (Inter y Chivo Mono), guardadas para que se vean igual sin internet |
 | `icons/` | Ícono de la app (calculadora con casco y retroexcavadora) en los tamaños para Android, iPhone y el navegador |
+| `android/` | Proyecto del APK de Android: la app dentro de una ventana web, con el botón atrás y el color de las barras |
+| `.github/workflows/apk.yml` | Arma y publica el APK en GitHub |
 | `.nojekyll` | Hace que GitHub Pages publique los archivos tal cual |
 
 ---
