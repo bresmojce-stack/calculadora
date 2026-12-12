@@ -5,7 +5,7 @@ Funciona en Android y iPhone, se adapta a cualquier pantalla y **trabaja sin int
 
 **Dirección de la app:** https://bresmojce-stack.github.io/calculadora/
 
-Versión actual: **56**
+Versión actual: **57**
 
 ---
 
@@ -82,7 +82,8 @@ Los ángulos se escriben en grados, minutos y segundos con la tecla ° ′ ″.
 - **Tubería** (un tramo de cámara a cámara):
   - Datos: nombre del tramo, Ø en pulgadas (solo informativo), batea inicial y final y distancia **de eje a eje** como vienen en el plano, pendiente del plano, colchón de grava (0.15), grueso del tubo (opcional) y la medida de batea a espigo tomada en obra.
   - Cámara inicial y final: Ø 1.2 (pared a 0.60 del eje), Ø 1.5 (0.75) o cabezal (0). La medida se puede corregir.
-  - **Comprobación**: pendiente real sacada de las bateas al lado de la del plano (✓ si coincide; si no, la diferencia y qué batea final daría el plano). También la longitud libre entre paredes.
+  - **Con 3 de 4 datos sale el cuarto** (como en Vías): batea inicial, batea final, distancia y pendiente (+ baja). El dato vacío se calcula y queda marcado «calculado». Para calcular otro, se borra con C.
+  - **Comprobación**: con los 4 datos, la app revisa si cuadran (✓; si no, la diferencia y qué batea final daría esa pendiente). También la longitud libre entre paredes.
   - **Tabla cada 3 o 5 m** desde el eje: batea, grava (arriba del colchón) y excavación (grava − colchón). Marca las paredes de las cámaras.
   - **Tubo a tubo** desde la pared de la cámara inicial: cada medida se suma a la anterior y da la batea y la cota del espigo (batea + batea a espigo). Al llenar el último tubo aparece otro. Abajo dice cuánto falta para la pared de la cámara final.
 
@@ -138,6 +139,9 @@ El número de versión aparece abajo en la pantalla principal.
 ---
 
 ## Historial de cambios
+
+### Versión 57: Tubería calcula el dato que falta
+- Igual que en Vías: con 3 de los 4 datos (batea inicial, batea final, distancia y pendiente) sale el cuarto.
 
 ### Versión 56: módulo de Tubería
 - Tramo de cámara a cámara con bateas de eje a eje, comprobación de la pendiente del plano, tabla de batea, grava y excavación cada 3 o 5 m, y tubo a tubo con la cota del espigo.
