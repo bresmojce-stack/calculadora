@@ -98,6 +98,8 @@ button{font:inherit;color:inherit}
 .cvf b{flex:none;background:var(--c5);color:var(--bg);border-radius:6px;padding:1px 7px;font-size:12.5px}
 .cvt td.r{font:700 14px 'Chivo Mono',monospace}
 .cvt tr.on td{background:var(--op);font-weight:800}
+.inst{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.inst .k{height:48px;font-size:15px;background:var(--acc);color:var(--aink)}
 .k.clr{margin-left:auto;width:58px;flex:none;padding:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--red);font:800 10.5px/1 Inter,system-ui,sans-serif}
 .k.clr+.home{margin-left:0}
 .k.clr.arm{width:76px;background:var(--red);color:var(--wink);border-color:var(--red);font-size:11px}
@@ -339,7 +341,8 @@ button{font:inherit;color:inherit}
     </div>
     <div class="kpg" id="kpg"></div>
   </div>
-  <div class="tag">Versión 52 · funciona sin internet · al abrir todo empieza en blanco</div>
+  <div class="inst" id="inst" hidden><button class="k" id="instb">Instalar la app en este celular</button><div class="tag" id="instm"></div></div>
+  <div class="tag">Versión 53 · funciona sin internet · al abrir todo empieza en blanco</div>
 </div>
 
 <script>
@@ -1742,6 +1745,24 @@ cvRender();
   /* al cambiar de pieza, de parte, de módulo o de pantalla se cierra */
   document.addEventListener('click', (e) => { if (e.target.closest('[data-shape],[data-part],[data-lt],[data-go],[data-tt],[data-dm],[data-pt],[data-tm],[data-nt],[data-np],[data-vt],[data-vs],[data-ly],[data-clr],[data-cc],[data-cw]')) close(); }, true);
 }
+}
+
+/* botón Instalar: aparece si el navegador permite instalar y la app aún no está instalada */
+{
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let ev = null;
+  const box = document.getElementById('inst'), msg = document.getElementById('instm');
+  if (!standalone) {
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; box.hidden = false; msg.textContent = ''; });
+    if (ios) { box.hidden = false; document.getElementById('instb').textContent = 'Cómo instalar en iPhone'; }
+  }
+  document.getElementById('instb').addEventListener('click', async () => {
+    if (ev) { ev.prompt(); const r = await ev.userChoice; ev = null; if (r.outcome === 'accepted') msg.textContent = 'Instalando… si el ícono no aparece, revise el permiso de accesos directos de Chrome.'; else msg.textContent = 'No se instaló. Puede volver a intentarlo.'; }
+    else if (ios) msg.textContent = 'En Safari: toque Compartir (cuadro con flecha) y luego «Agregar a pantalla de inicio».';
+    else msg.textContent = 'Use el menú ⋮ de Chrome → «Instalar aplicación» o «Agregar a la pantalla principal».';
+  });
+  window.addEventListener('appinstalled', () => { box.hidden = false; document.getElementById('instb').hidden = true; msg.textContent = '✓ Instalada. Ya puede abrirla desde el ícono del celular.'; });
 }
 
 /* sin internet: el service worker guarda la app en el celular la primera vez que se abre */

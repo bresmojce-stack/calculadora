@@ -21,6 +21,12 @@ Abra la dirección de la app (GitHub Pages) con internet, una sola vez:
 2. Toque el menú ⋮ → **Instalar aplicación** (o **Agregar a la pantalla principal**).
 3. Queda el ícono en el celular y abre como una app normal, sin barra del navegador.
 
+**Xiaomi, Redmi o Poco (MIUI / HyperOS)**
+Estos celulares bloquean por defecto que Chrome ponga íconos en la pantalla de inicio:
+1. Ajustes → Aplicaciones → Administrar aplicaciones → **Chrome** → **Otros permisos**.
+2. Active **Accesos directos de la pantalla de inicio** (o «Crear accesos directos»).
+3. Use **Chrome** (no Mi Browser), abra el enlace y toque **Instalar la app en este celular** o el menú ⋮ → **Instalar aplicación**.
+
 **iPhone (Safari)**
 1. Abra el enlace en **Safari** (en iPhone solo Safari permite instalar).
 2. Toque el botón **Compartir** (cuadro con flecha hacia arriba).
