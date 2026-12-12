@@ -15,19 +15,23 @@ android {
         versionName System.getenv('APK_VERSION_NAME') ?: '1'
     }
 
+    /* la firma solo se usa cuando GitHub tiene la clave (secreto APK_PASS) */
+    def clave = System.getenv('APK_PASS')
     signingConfigs {
-        release {
-            storeFile file(System.getenv('APK_KEYSTORE') ?: 'firma.jks')
-            storePassword System.getenv('APK_PASS')
-            keyAlias 'calculadora'
-            keyPassword System.getenv('APK_PASS')
+        if (clave) {
+            release {
+                storeFile file(System.getenv('APK_KEYSTORE'))
+                storePassword clave
+                keyAlias 'calculadora'
+                keyPassword clave
+            }
         }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            if (clave) signingConfig signingConfigs.release
         }
     }
 
