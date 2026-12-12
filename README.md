@@ -5,7 +5,7 @@ Funciona en Android y iPhone, se adapta a cualquier pantalla y **trabaja sin int
 
 **Dirección de la app:** https://bresmojce-stack.github.io/calculadora/
 
-Versión actual: **55**
+Versión actual: **56**
 
 ---
 
@@ -28,7 +28,7 @@ Versión actual: **55**
 - **Calculadora** con operaciones anteriores en pantalla, memorias A y B, FIX de decimales, π, √, x², xʸ y %.
 - **Concreto**: cámaras, sardineles, losas y muros, con materiales.
 - **Coordenadas**: distancia y azimut, desplazar, área, replanteo y abscisado.
-- **Niveles**: paso de cambio, vías (rasante, estructura, cotas del eje) y terrazas.
+- **Niveles**: paso de cambio, vías (rasante, estructura, cotas del eje), terrazas y tubería.
 - **Conversiones**: longitud, área, volumen, masa, velocidad, caudal, presión, fuerza, ángulos, pendiente y temperatura.
 - **Modo sol** (claro, para pleno sol) y **modo sombra** (oscuro).
 - **Teclado propio**: solo punto decimal, nunca coma. El teclado nunca tapa la casilla en la que se escribe.
@@ -79,6 +79,12 @@ Los ángulos se escriben en grados, minutos y segundos con la tecla ° ′ ″.
   - **Estructura**: capas de la vía.
   - **Cotas del eje**.
 - **Terrazas**: cota 0, capas, cota de roca o excavación, y m².
+- **Tubería** (un tramo de cámara a cámara):
+  - Datos: nombre del tramo, Ø en pulgadas (solo informativo), batea inicial y final y distancia **de eje a eje** como vienen en el plano, pendiente del plano, colchón de grava (0.15), grueso del tubo (opcional) y la medida de batea a espigo tomada en obra.
+  - Cámara inicial y final: Ø 1.2 (pared a 0.60 del eje), Ø 1.5 (0.75) o cabezal (0). La medida se puede corregir.
+  - **Comprobación**: pendiente real sacada de las bateas al lado de la del plano (✓ si coincide; si no, la diferencia y qué batea final daría el plano). También la longitud libre entre paredes.
+  - **Tabla cada 3 o 5 m** desde el eje: batea, grava (arriba del colchón) y excavación (grava − colchón). Marca las paredes de las cámaras.
+  - **Tubo a tubo** desde la pared de la cámara inicial: cada medida se suma a la anterior y da la batea y la cota del espigo (batea + batea a espigo). Al llenar el último tubo aparece otro. Abajo dice cuánto falta para la pared de la cámara final.
 
 ### Conversiones
 Se escribe en cualquiera de las dos casillas y la otra se calcula. El botón ⇅ cambia las unidades de lado.
@@ -133,6 +139,9 @@ El número de versión aparece abajo en la pantalla principal.
 
 ## Historial de cambios
 
+### Versión 56: módulo de Tubería
+- Tramo de cámara a cámara con bateas de eje a eje, comprobación de la pendiente del plano, tabla de batea, grava y excavación cada 3 o 5 m, y tubo a tubo con la cota del espigo.
+
 ### Versión 55: corregir operaciones anteriores
 - Al tocar una operación de la cinta se abre en su fila para corregirla.
 - Antes, tocarla ponía su resultado abajo, lo que era poco práctico.
@@ -181,7 +190,7 @@ Se construyó paso a paso según las pruebas en campo:
 2. **Una sola página.** Toda la app está en `index.html` (HTML, estilos y JavaScript sin librerías externas), así carga rápido y funciona sin señal.
 3. **Pruebas antes de publicar.** Cada versión se probó con un navegador automático (Chromium con Playwright):
    - Tamaños de pantalla: iPhone SE, iPhone 14, iPhone 15 Pro Max, Galaxy S8, Galaxy A55, Pixel 7, Moto G4 e iPad Mini. Ninguna pantalla se desborda y la tecla = siempre se ve.
-   - Que el teclado no tape ninguna de las 81 casillas de los módulos.
+   - Que el teclado no tape ninguna de las 114 casillas de los módulos (en tres tamaños de pantalla).
    - Que funcione sin internet (se corta la red y se recarga).
    - Que la app sea instalable (sin errores de instalación de Chrome).
    - Que Limpiar deje todo en blanco y no queden datos guardados.
@@ -216,5 +225,4 @@ Se construyó paso a paso según las pruebas en campo:
 
 ## Pendiente
 
-- Módulo de **Tubería** (aparece como «En construcción»).
-- Pasar la app a la rama principal (`main`) de GitHub.
+- Ideas para más adelante: guardar varios tramos de tubería seguidos, o más tipos de cámara.

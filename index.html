@@ -189,6 +189,7 @@ button{font:inherit;color:inherit}
 .ctab .kc{position:sticky;left:0;z-index:2;background:var(--card);font:700 12.5px 'Chivo Mono',monospace;color:var(--ink);box-shadow:2px 0 0 var(--line)}
 .ctab th.kc{font-family:Inter,system-ui,sans-serif}
 .ctab tr.hl td{background:var(--op);border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
+.tt th,.tt td{padding:7px 7px}
 .ctab tr.hl td.kc{background:var(--op);color:var(--ink)}
 .lr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) 30px;gap:6px;align-items:end}
 .lr label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700;color:var(--muted)}
@@ -352,7 +353,7 @@ button{font:inherit;color:inherit}
     <div class="kpg" id="kpg"></div>
   </div>
   <div class="inst" id="inst" hidden><button class="k" id="instb">Instalar la app en este celular</button><div class="tag" id="instm"></div></div>
-  <div class="tag">Versión 55 · funciona sin internet · al abrir todo empieza en blanco</div>
+  <div class="tag">Versión 56 · funciona sin internet · al abrir todo empieza en blanco</div>
 </div>
 
 <script>
@@ -366,8 +367,8 @@ let store = null; try { store = window.localStorage; } catch (e) {}
 const RESET = {};
 
 /* pantalla sin datos todavía (sin contar cantidad, desperdicio, vuelos e intervalos): no se muestran advertencias */
-const FIJOS = ['n', 'nq', 'desp', 'vs', 'vi', 'vt', 'Int', 'vInt'];
-const blank = () => ![...document.querySelectorAll('.scr.show input.in')].some((i) => i.value !== '' && !i.closest('.autof') && !FIJOS.includes(i.dataset.k || i.dataset.tk || i.dataset.nk));
+const FIJOS = ['n', 'nq', 'desp', 'vs', 'vi', 'vt', 'Int', 'vInt', 'uPi', 'uPf', 'uCol'];
+const blank = () => ![...document.querySelectorAll('.scr.show input.in')].some((i) => i.value !== '' && !i.closest('.autof') && !FIJOS.includes(i.dataset.k || i.dataset.tk || i.dataset.nk || i.dataset.ub));
 
 /* pantallas */
 const go = (name) => {
@@ -1296,13 +1297,17 @@ const NV = st.n = {
   capas: [['Asfalto', '0.05'], ['Base', '0.15'], ['Subbase', '0.30']],
   /* Terrazas: cota 0 (acabado) y la estructura debajo */
   tv: { t0: '2601.200', tAn: '12.000', tLa: '20.000' },
-  tcap: [['Cimentación', '0.40'], ['Roca', '0.30']]
+  tcap: [['Cimentación', '0.40'], ['Roca', '0.30']],
+  /* Tubería: un tramo de cámara a cámara */
+  u: {}
 };
+const U0 = () => ({ uNm: '', uD: '', uBi: '', uBf: '', uL: '', uPp: '', uCi: '1.2', uCf: '1.2', uPi: '0.600', uPf: '0.600', uCol: '0.15', uGr: '', uBe: '', uInt: 5, tubes: [''] });
 const clearN = () => {
   NV.bm = ''; NV.bmName = 'BM1'; NV.rows = [['BM1', '', ''], ['P1', '', '']];
   for (const k in NV.v) NV.v[k] = ''; NV.v.vInt = '10';
   for (const k in NV.tv) NV.tv[k] = '';
   NV.capas.forEach((c) => { c[1] = ''; }); NV.tcap.forEach((c) => { c[1] = ''; });
+  NV.u = U0();
 };
 clearN();
 RESET.niv = () => { clearN(); nRender(); };
@@ -1331,14 +1336,15 @@ const viaSolve = () => {
   if (ok && Math.abs(p) > 15) w.push(`Pendiente de ${f3(p)} %: es muy alta para una vía, revisa los datos.`);
   return { ci, cf, p, L, t, tk: t ? VIA.find((x) => x[0] === t)[1] : null, val, ok, w };
 };
+/* Tubería: cámara de 1.2 o 1.5 (medida por dentro) o cabezal → del eje a la pared */
+const CAM = [['1.2', 'Ø 1.2', '0.600'], ['1.5', 'Ø 1.5', '0.750'], ['cab', 'Cabezal', '0.000']];
+const tubeRow = (t, i, rm) => `<div style="margin-top:8px"><div class="cly" style="grid-template-columns:70px minmax(0,1fr) 30px;align-items:center;margin-top:0">` +
+  `<span style="font:800 14px Inter,system-ui,sans-serif">Tubo ${i + 1}</span>` +
+  `<input class="in" inputmode="none" readonly data-ut="${i}" data-name="Tubo ${i + 1} · medida" value="${t}" placeholder="0" aria-label="Medida del tubo ${i + 1}" style="height:44px">` +
+  `${rm ? `<button class="rm" data-utb="rm" data-i="${i}" aria-label="Quitar el tubo ${i + 1}" style="font-size:20px">×</button>` : '<span></span>'}</div><div class="lo" id="ulo${i}"></div></div>`;
 const nRender = () => {
   $('ntabs').innerHTML = NT.map(([id, nm]) => `<button class="pt${id === NV.tab ? ' on' : ''}" data-nt="${id}" aria-pressed="${id === NV.tab}">${nm}</button>`).join('');
-  const soon = NV.tab === 'tub';
-  $('nfig').hidden = soon; document.querySelector('#s-niv .res').hidden = soon;
-  if (soon) {
-    $('nfields').innerHTML = `<div class="empty" style="min-height:260px"><div style="font-size:20px;font-weight:800;color:var(--ink)">${NT.find((t) => t[0] === NV.tab)[1]}</div><div style="font-size:15px;max-width:260px">En construcción: lo armamos con lo que me cuentes de cómo lo trabajas.</div></div>`;
-    $('nwarn').hidden = true; $('nsum').hidden = true; return;
-  }
+  $('nfig').hidden = false;
   let f = '';
   const vsub = `<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['ras', 'Rasante'], ['est', 'Estructura'], ['cot', 'Cotas']].map(([id, nm]) => `<button class="pt${id === NV.vs ? ' on' : ''}" data-vs="${id}" aria-pressed="${id === NV.vs}">${nm}</button>`).join('')}</div>` +
     `<div class="ejeb">Todas las cotas son del <b>eje de la vía</b></div>`;
@@ -1350,7 +1356,30 @@ const nRender = () => {
     `<button class="k addp" data-ly="add" data-lys="${s}" style="margin-top:10px;width:100%">+ Agregar capa</button></div>`;
   const tf = (key, letter, name, c, unit) =>
     `<label class="fl"><span class="fk" style="color:var(--${c})">${letter}</span><span class="fn">${name} <small>${unit || 'm'}</small></span><input class="in sm" inputmode="none" readonly data-tvk="${key}" data-name="${name}" value="${NV.tv[key]}" placeholder="0" aria-label="${name}"></label>`;
-  if (NV.tab === 'ter') {
+  if (NV.tab === 'tub') {
+    const U = NV.u;
+    const uf = (key, letter, name, c, unit, t) =>
+      `<label class="fl"><span class="fk" style="color:var(--${c})">${letter}</span><span class="fn">${name} <small>${unit == null ? 'm' : unit}</small></span><input class="in sm" inputmode="none" readonly data-ub="${key}" data-name="${name}"${t ? ` data-t="${t}"` : ''} value="${U[key]}" placeholder="0" aria-label="${name}"></label>`;
+    const camEd = (s) => {
+      const tk = s === 'i' ? 'uCi' : 'uCf', wk = s === 'i' ? 'uPi' : 'uPf';
+      return `<div class="pp"><div class="ppt" style="color:var(--${s === 'i' ? 'red' : 'blue'})">Cámara ${s === 'i' ? 'inicial' : 'final'}</div>` +
+        `<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${CAM.map(([id, nm]) => `<button class="pt${U[tk] === id ? ' on' : ''}" data-uc="${s}" data-uv="${id}" aria-pressed="${U[tk] === id}">${nm}</button>`).join('')}</div>` +
+        `<div style="margin-top:8px">${uf(wk, '↔', 'Del eje a la pared', 'ink')}</div></div>`;
+    };
+    f = `<div class="pp"><div class="ppt">Tramo</div><div class="ppg">` +
+      `<label><span>De cámara a cámara</span><input class="nm" data-ub="uNm" value="${esc(U.uNm)}" maxlength="24" placeholder="C3 → C4" aria-label="Nombre del tramo" style="height:44px"></label>` +
+      `<label><span>Ø tubería (pulgadas)</span><input class="in sm" inputmode="none" readonly data-ub="uD" data-name="Diámetro de la tubería (pulgadas)" value="${U.uD}" placeholder="—"></label></div></div>` +
+      `<div class="ejeb">Bateas y distancia del <b>eje</b> de cámara a cámara, como en el plano</div>` +
+      uf('uBi', 'BI', 'Batea inicial', 'red') + uf('uBf', 'BF', 'Batea final', 'blue') + uf('uL', 'D', 'Distancia eje a eje', 'ink') +
+      uf('uPp', 'P', 'Pendiente del plano (para comprobar)', 'green', '%', 'sgn') +
+      camEd('i') + camEd('f') +
+      uf('uCol', 'G', 'Colchón de grava', 'c3') + uf('uGr', 'T', 'Grueso del tubo (opcional)', 'muted') + uf('uBe', 'E', 'De batea a espigo (medido en obra)', 'c5') +
+      `<div class="pp"><div class="ppt">Chequear excavación cada</div><div class="seg">${[3, 5].map((n) => `<button class="pt${U.uInt === n ? ' on' : ''}" data-ui="${n}" aria-pressed="${U.uInt === n}">${n} m</button>`).join('')}</div></div>` +
+      `<div class="pp"><div class="ppt">Tubo a tubo <small style="font-weight:600;color:var(--muted)">· desde la pared de la cámara inicial</small></div><div id="utubes">` +
+      U.tubes.map((t, i) => tubeRow(t, i, U.tubes.length > 1)).join('') +
+      `</div><button class="k addp" data-utb="add" style="margin-top:10px;width:100%">+ Agregar tubo</button>` +
+      `<p class="note">Escriba la medida de cada tubo: se suma a la anterior. Al llenar el último, aparece otro abajo; con ▶ del teclado pasa al siguiente.</p></div>`;
+  } else if (NV.tab === 'ter') {
     f = tf('t0', '0', 'Cota 0 · acabado de la terraza', 'green') + lyEd(NV.tcap, 't', 'Estructura debajo del acabado') +
       tf('tAn', 'A', 'Ancho de la terraza', 'ink') + tf('tLa', 'L', 'Largo de la terraza', 'ink');
   } else if (NV.tab === 'via' && NV.vs === 'est') {
@@ -1384,7 +1413,61 @@ const pr = (k) => (k === '' || k == null) ? NaN : pn(k);
 const mm = (x) => `${Math.round(Math.abs(x) * 1000)} mm`;
 const nUpdate = () => {
   const w = []; let title = '', big = '', lines = [], svg = '', tbl = '';
-  if (NV.tab === 'ter') {
+  if (NV.tab === 'tub') {
+    const U = NV.u, bi = pr(U.uBi), bf = pr(U.uBf), D = pr(U.uL), pp = pr(U.uPp), be = pr(U.uBe);
+    const pi = isFinite(pr(U.uPi)) ? pr(U.uPi) : 0, pf = isFinite(pr(U.uPf)) ? pr(U.uPf) : 0;
+    const col = isFinite(pr(U.uCol)) ? pr(U.uCol) : 0, gr = isFinite(pr(U.uGr)) ? pr(U.uGr) : 0;
+    const falt = [[bi, 'batea inicial'], [bf, 'batea final'], [D, 'distancia']].filter((x) => !isFinite(x[0])).map((x) => x[1]);
+    const nm = U.uNm.trim() ? esc(U.uNm.trim()) : 'tramo';
+    document.querySelectorAll('[id^="ulo"]').forEach((el) => { el.textContent = ''; });
+    if (falt.length) { w.push(`Faltan: ${falt.join(', ')}.`); title = 'Pendiente real'; big = '—'; svg = note('Faltan bateas y distancia para dibujar'); }
+    else if (D <= 0) { w.push('La distancia debe ser mayor que 0.'); title = 'Pendiente real'; big = '—'; svg = note('Revise la distancia'); }
+    else {
+      const B = (x) => bi + (bf - bi) * x / D, p = (bi - bf) / D * 100, libre = D - pi - pf;
+      if (bf > bi) w.push('La batea final queda más alta que la inicial: el agua correría hacia la cámara inicial. Revise las bateas.');
+      if (libre <= 0) w.push('Entre las paredes no queda espacio: revise la distancia y las medidas del eje a la pared.');
+      if (col < 0 || gr < 0) w.push('El colchón y el grueso del tubo no pueden ser negativos.');
+      title = U.uNm.trim() ? `Pendiente real · ${nm}` : 'Pendiente real del tramo'; big = `${f3(p)} %`;
+      if (isFinite(pp)) {
+        const d = p - Math.abs(pp), bfp = bi - Math.abs(pp) / 100 * D;
+        if (Math.abs(d) < 0.0005) lines.push('<b style="font-size:17px">✓ Coincide con el plano</b>');
+        else { lines.push(`<b style="font-size:17px">✗ No coincide: plano ${f3(Math.abs(pp))} %, diferencia ${d > 0 ? '+' : '−'}${f3(Math.abs(d))} %</b>`); lines.push(`Con la pendiente del plano la batea final daría ${f3(bfp)} (diferencia ${f3(Math.abs(bfp - bf))} m)`); }
+      } else lines.push('Para comprobar, escriba la pendiente del plano');
+      lines.push(`Desnivel ${f3(bi - bf)} m en ${f3(D)} m`);
+      if (libre > 0) lines.push(`Longitud libre entre paredes ${f3(libre)} m`);
+      /* tabla cada 3 o 5 m desde el eje; se marcan las dos paredes */
+      const I = U.uInt, xs = [[0, 'Eje ini']];
+      if (pi > 0 && pi < D) xs.push([pi, 'Pared']);
+      for (let x = I, n = 0; x < D - 1e-6 && n < 400; x += I, n++) xs.push([x, '']);
+      if (pf > 0 && D - pf > 0) xs.push([D - pf, 'Pared']);
+      xs.push([D, 'Eje fin']);
+      xs.sort((a, b) => a[0] - b[0]);
+      const ux = xs.filter((x, i) => i === 0 || Math.abs(x[0] - xs[i - 1][0]) > 0.0005 || x[1]);
+      tbl = `<div class="card"><div class="ct">Cotas cada ${I} m${U.uNm.trim() ? ' · ' + nm : ''}</div><div class="scroll ctab tt"><table><thead><tr><th class="kc">Abscisa</th><th style="background:var(--c1);color:var(--bg)">Batea</th><th style="background:var(--c3);color:var(--bg)">Grava</th><th style="background:var(--ink);color:var(--bg)">Excavación</th></tr></thead><tbody>` +
+        ux.map(([x, lb]) => { const b = B(x), g = b - gr; return `<tr${lb ? ' class="hl"' : ''}><td class="kc">${f3(x)}${lb ? `<br><small style="font:700 10.5px Inter,system-ui,sans-serif">${lb}</small>` : ''}</td><td style="color:var(--c1)">${f3(b)}</td><td style="color:var(--c3)">${f3(g)}</td><td>${f3(g - col)}</td></tr>`; }).join('') +
+        `</tbody></table></div><p class="note">Abscisa desde el eje de la cámara inicial. Grava = arriba del colchón, donde se apoya el tubo${gr > 0 ? ` (batea − grueso del tubo ${f3(gr)})` : ' (igual a la batea)'}. Excavación = grava − colchón ${f3(col)}.</p></div>`;
+      /* tubo a tubo: cada medida se suma a la anterior, desde la pared */
+      let acc = 0; const tr = [];
+      U.tubes.forEach((t, i) => {
+        const m = pr(t); if (!isFinite(m)) return;
+        if (m <= 0) { w.push(`Tubo ${i + 1}: la medida debe ser mayor que 0.`); return; }
+        acc += m; const x = pi + acc, b = B(x);
+        tr.push({ i, m, acc, x, b });
+        const lo = $('ulo' + i); if (lo) lo.textContent = `Acum. ${f3(acc)} · batea ${f3(b)}${isFinite(be) ? ` · espigo ${f3(b + be)}` : ''}`;
+      });
+      if (tr.length) {
+        const falta = libre - acc;
+        if (falta < -0.0005) w.push(`Los tubos se pasan ${f3(-falta)} m de la pared de la cámara final.`);
+        if (!isFinite(be)) w.push('Para la cota del espigo falta la medida de batea a espigo.');
+        const b0 = B(pi);
+        tbl += `<div class="card"><div class="ct">Tubo a tubo · espigo</div><div class="scroll ctab tt"><table><thead><tr><th class="kc">Tubo</th><th>Acum.</th><th style="background:var(--c1);color:var(--bg)">Batea</th><th style="background:var(--c5);color:var(--bg)">Espigo</th></tr></thead><tbody>` +
+          `<tr class="hl"><td class="kc">Pared</td><td>0.000</td><td style="color:var(--c1)">${f3(b0)}</td><td style="color:var(--c5)">${isFinite(be) ? f3(b0 + be) : '—'}</td></tr>` +
+          tr.map((o) => `<tr><td class="kc">${o.i + 1}<br><small style="font:700 10.5px Inter,system-ui,sans-serif">${f3(o.m)}</small></td><td>${f3(o.acc)}</td><td style="color:var(--c1)">${f3(o.b)}</td><td style="color:var(--c5)">${isFinite(be) ? f3(o.b + be) : '—'}</td></tr>`).join('') +
+          `</tbody></table></div><p class="note"><b style="color:var(--ink);font-size:14px">${falta >= -0.0005 ? `Falta ${f3(Math.max(0, falta))} m para la pared de la cámara final` : `Se pasa ${f3(-falta)} m de la pared final`}</b><br>Acumulado desde la pared de la cámara inicial (abscisa ${f3(pi)} desde el eje). Espigo = batea + ${isFinite(be) ? f3(be) : 'batea a espigo'}.</p></div>`;
+      }
+      svg = tubSvg(bi, bf, D, pi, pf, col, gr, tr.map((o) => o.x));
+    }
+  } else if (NV.tab === 'ter') {
     const c0 = pr(NV.tv.t0), An = pr(NV.tv.tAn), La = pr(NV.tv.tLa);
     const caps = NV.tcap.map((c) => [c[0] || 'Capa', pr(c[1])]);
     const bad = caps.filter((c) => !isFinite(c[1]) || c[1] <= 0);
@@ -1523,7 +1606,7 @@ const nUpdate = () => {
   $('nwarn').innerHTML = w.length ? '<b>Advertencias</b><ul>' + w.map((t) => `<li>${t}</li>`).join('') + '</ul>' : ''; $('nwarn').hidden = !w.length || blank();
   $('nsum').innerHTML = tbl; $('nsum').hidden = !tbl;
   /* si la tabla ya trae los datos, no se repiten en el cuadro verde */
-  document.querySelector('#s-niv .res').hidden = NV.tab === 'tub' || (!!tbl && (NV.tab === 'ter' || (NV.tab === 'via' && NV.vs !== 'ras')));
+  document.querySelector('#s-niv .res').hidden = (!!tbl && (NV.tab === 'ter' || (NV.tab === 'via' && NV.vs !== 'ras')));
 };
 const viaSvg = (ci, cf, p, L, t) => {
   const x0 = 40, x1 = 300, hi = Math.max(ci, cf), lo = Math.min(ci, cf), Y = (c) => hi === lo ? 80 : 108 - (c - lo) / (hi - lo) * 66;
@@ -1540,6 +1623,19 @@ const viaSvg = (ci, cf, p, L, t) => {
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   o += T(mx, my + (y1 < y0 ? 22 : -10), hl('p'), `${p >= 0 ? '+' : ''}${f3(p)} %`, 'middle', 14);
   return o + T(8, 14, 'muted', 'Perfil · altura exagerada', 'start', 11);
+};
+const tubSvg = (bi, bf, D, pi, pf, col, gr, joints) => {
+  const x0 = 34, x1 = 326, X = (x) => x0 + x / D * (x1 - x0), lo = Math.min(bi, bf) - gr - col, hi = Math.max(bi, bf);
+  const Y = (c) => 118 - (c - lo) / ((hi - lo) || 1) * 80, yB = (x) => Y(bi + (bf - bi) * x / D);
+  const cam = (x, w, c) => `<rect x="${(X(x) - w).toFixed(1)}" y="26" width="${(2 * w).toFixed(1)}" height="100" style="fill:none;stroke:var(--${c});stroke-width:2.5"/>`;
+  const wI = Math.max(4, pi / D * (x1 - x0)), wF = Math.max(4, pf / D * (x1 - x0));
+  let o = cam(0, wI, 'red') + cam(D, wF, 'blue');
+  o += `<path d="M${X(pi)} ${Y(bi + (bf - bi) * pi / D - gr - col)} L${X(D - pf)} ${Y(bi + (bf - bi) * (D - pf) / D - gr - col)}" style="stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4"/>`;
+  o += `<path d="M${X(pi)} ${yB(pi)} L${X(D - pf)} ${yB(D - pf)}" style="stroke:var(--c1);stroke-width:5;stroke-linecap:round"/>`;
+  joints.forEach((x) => { if (x <= D) o += `<path d="M${X(x)} ${yB(x) - 7} v14" style="stroke:var(--c5);stroke-width:2.5"/>`; });
+  o += T(x0 - 4, 18, 'red', `BI ${f3(bi)}`, 'start', 12) + T(x1 + 4, 18, 'blue', `BF ${f3(bf)}`, 'end', 12);
+  o += dim(`M${x0} 146 H${x1} M${x0} 141 v10 M${x1} 141 v10`, 'ink') + T((x0 + x1) / 2, 160, 'ink', `D ${f3(D)} m eje a eje`, 'middle', 12);
+  return o + T((x0 + x1) / 2, 18, 'muted', 'Perfil · altura exagerada', 'middle', 10.5);
 };
 const LYC = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
 const estSvg = (caps, tot) => {
@@ -1623,6 +1719,13 @@ const disSvg = (cb, vb, cd, lt, AI) => {
 $('ntabs').addEventListener('click', (e) => { const b = e.target.closest('[data-nt]'); if (b) { NV.tab = b.dataset.nt; nRender(); } });
 $('nfields').addEventListener('click', (e) => {
   const vs = e.target.closest('[data-vs]'); if (vs) { NV.vs = vs.dataset.vs; nRender(); return; }
+  const uc = e.target.closest('[data-uc]'); if (uc) { const s = uc.dataset.uc, c = CAM.find((x) => x[0] === uc.dataset.uv); NV.u[s === 'i' ? 'uCi' : 'uCf'] = c[0]; NV.u[s === 'i' ? 'uPi' : 'uPf'] = c[2]; nRender(); return; }
+  const ui = e.target.closest('[data-ui]'); if (ui) { NV.u.uInt = +ui.dataset.ui; nRender(); return; }
+  const ut = e.target.closest('[data-utb]'); if (ut) {
+    if (ut.dataset.utb === 'add') { NV.u.tubes.push(''); nRender(); const n = document.querySelector(`[data-ut="${NV.u.tubes.length - 1}"]`); if (n) n.click(); }
+    else { NV.u.tubes.splice(+ut.dataset.i, 1); nRender(); }
+    return;
+  }
   const ly = e.target.closest('[data-ly]'); if (ly) { const L = ly.dataset.lys === 't' ? NV.tcap : NV.capas; if (ly.dataset.ly === 'add') L.push(['Capa ' + (L.length + 1), '']); else L.splice(+ly.dataset.i, 1); nRender(); return; }
   const b = e.target.closest('[data-np]'); if (!b) return;
   if (b.dataset.np === 'add') NV.rows.push(['P' + NV.rows.length, '', '']); else NV.rows.splice(+b.dataset.i, 1);
@@ -1632,6 +1735,16 @@ $('nfields').addEventListener('input', (e) => {
   const el = e.target;
   if (el.dataset.lyi != null) (el.dataset.lys === 't' ? NV.tcap : NV.capas)[+el.dataset.lyi][+el.dataset.lyf] = el.value;
   else if (el.dataset.tvk) NV.tv[el.dataset.tvk] = el.value;
+  else if (el.dataset.ub) NV.u[el.dataset.ub] = el.value;
+  else if (el.dataset.ut != null) {
+    const i = +el.dataset.ut, TB = NV.u.tubes; TB[i] = el.value;
+    /* al llenar el último tubo aparece otro vacío debajo, sin redibujar los que ya están */
+    if (i === TB.length - 1 && el.value !== '') {
+      TB.push(''); const box = $('utubes');
+      if (TB.length === 2 && box) { const r = box.querySelector('.cly'); r.lastElementChild.outerHTML = `<button class="rm" data-utb="rm" data-i="0" aria-label="Quitar el tubo 1" style="font-size:20px">×</button>`; }
+      if (box) box.insertAdjacentHTML('beforeend', tubeRow('', TB.length - 1, true));
+    }
+  }
   else if (el.dataset.nr != null) NV.rows[+el.dataset.nr][+el.dataset.nc] = el.value;
   else if (el.dataset.nb) NV[el.dataset.nb] = el.value;
   else if (el.dataset.nk) {
@@ -1792,7 +1905,7 @@ cvRender();
     set(v);
   });
   /* al cambiar de pieza, de parte, de módulo o de pantalla se cierra */
-  document.addEventListener('click', (e) => { if (e.target.closest('[data-shape],[data-part],[data-lt],[data-go],[data-tt],[data-dm],[data-pt],[data-tm],[data-nt],[data-np],[data-vt],[data-vs],[data-ly],[data-clr],[data-cc],[data-cw]')) close(); }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-shape],[data-part],[data-lt],[data-go],[data-tt],[data-dm],[data-pt],[data-tm],[data-nt],[data-np],[data-vt],[data-vs],[data-ly],[data-clr],[data-cc],[data-cw],[data-uc],[data-ui],[data-utb="rm"]')) close(); }, true);
 }
 }
 
