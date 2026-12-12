@@ -34,13 +34,24 @@ jobs:
         id: llave
         env:
           APK_PASS: ${{ secrets.APK_PASS }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$APK_PASS" ]; then
             echo "::warning::Falta el secreto APK_PASS (Settings → Secrets and variables → Actions): solo se comprueba que compile, no se publica."
             echo "firma=no" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "firma=si" >> "$GITHUB_OUTPUT"
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/firma.jks.enc -out "$RUNNER_TEMP/firma.jks" -pass env:APK_PASS
+          # la llave se guarda cifrada con APK_PASS en el lanzamiento "firma"; la primera vez se crea
+          if gh release download firma -p firma.jks.enc -D "$RUNNER_TEMP" 2>/dev/null; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$RUNNER_TEMP/firma.jks.enc" -out "$RUNNER_TEMP/firma.jks" -pass env:APK_PASS
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/firma.jks" -storetype PKCS12 -alias calculadora -keyalg RSA -keysize 2048 -validity 36500 \
+              -storepass:env APK_PASS -keypass:env APK_PASS -dname "CN=Calculadora de obra"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/firma.jks" -out "$RUNNER_TEMP/firma.jks.enc" -pass env:APK_PASS
+            gh release create firma --prerelease --latest=false --title "Llave de firma (cifrada) · no borrar" \
+              --notes "Sin este archivo los celulares no aceptan las actualizaciones del APK. Está cifrado con el secreto APK_PASS."
+            gh release upload firma "$RUNNER_TEMP/firma.jks.enc"
+          fi
 
       - name: Copiar la app dentro del APK
         run: |
