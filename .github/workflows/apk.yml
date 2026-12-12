@@ -31,13 +31,15 @@ jobs:
           gradle-version: '8.9'
 
       - name: Llave de firma
+        id: llave
         env:
           APK_PASS: ${{ secrets.APK_PASS }}
         run: |
           if [ -z "$APK_PASS" ]; then
-            echo "::error::Falta el secreto APK_PASS (Settings → Secrets and variables → Actions)."
-            exit 1
+            echo "::warning::Falta el secreto APK_PASS (Settings → Secrets and variables → Actions): solo se comprueba que compile, no se publica."
+            echo "firma=no" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          echo "firma=si" >> "$GITHUB_OUTPUT"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/firma.jks.enc -out "$RUNNER_TEMP/firma.jks" -pass env:APK_PASS
 
       - name: Copiar la app dentro del APK
@@ -50,13 +52,19 @@ jobs:
           echo "APK_VERSION_NAME=$V" >> "$GITHUB_ENV"
           echo "APK_VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
 
+      - name: Comprobar que compila (sin firma)
+        if: steps.llave.outputs.firma == 'no'
+        run: gradle -p android assembleDebug --no-daemon
+
       - name: Compilar
+        if: steps.llave.outputs.firma == 'si'
         env:
           APK_PASS: ${{ secrets.APK_PASS }}
           APK_KEYSTORE: ${{ runner.temp }}/firma.jks
         run: gradle -p android assembleRelease --no-daemon
 
       - name: Publicar
+        if: steps.llave.outputs.firma == 'si'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
