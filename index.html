@@ -72,6 +72,8 @@ button{font:inherit;color:inherit}
 .tape .tr:first-child{margin-top:auto}
 .tape .tr span{overflow-wrap:anywhere;min-width:0}
 .tape .tr b{flex:none;font-weight:700;font-size:clamp(17px,5vw,21px)}
+.tape .tr.ed{background:var(--soft);color:#000;border-radius:8px;border-bottom-color:transparent;outline:2px dashed var(--green);outline-offset:-2px}
+.tape .tr.ed b{opacity:.75}
 .tape .tr:active{background:rgba(0,0,0,.08)}
 #s-calc .ex{font-size:clamp(20px,6vw,26px);line-height:1.3}
 #s-calc .rs{font-size:clamp(32px,11vw,50px)}
@@ -350,13 +352,13 @@ button{font:inherit;color:inherit}
     <div class="kpg" id="kpg"></div>
   </div>
   <div class="inst" id="inst" hidden><button class="k" id="instb">Instalar la app en este celular</button><div class="tag" id="instm"></div></div>
-  <div class="tag">Versión 54 · funciona sin internet · al abrir todo empieza en blanco</div>
+  <div class="tag">Versión 55 · funciona sin internet · al abrir todo empieza en blanco</div>
 </div>
 
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const st = { expr: '', res: '0', cur: 0, fin: false, done: false, tape: [] };
+const st = { expr: '', res: '0', cur: 0, fin: false, done: false, tape: [], edit: null, draft: null };
 const NAV = {};
 let store = null; try { store = window.localStorage; } catch (e) {}
 
@@ -407,8 +409,17 @@ const show = () => {
   $('ex').innerHTML = e.slice(0, c) + '<span class="caret" aria-hidden="true"></span>' + e.slice(c);
   $('ex').setAttribute('aria-label', e ? `Operación ${e}, cursor en la posición ${c} de ${e.length}` : 'Operación vacía');
   $('rs').textContent = st.done && !e ? '' : fixed(st.res); $('rs').classList.toggle('prev', !st.fin);
-  const tp = $('tape'), n = st.tape.length;
-  if (tp.dataset.n !== n + '|' + FIX) { tp.innerHTML = st.tape.map((t, i) => `<button class="tr" role="listitem" data-tp="${i}" aria-label="${t.e} igual a ${t.r}. Tocar para usar el resultado"><span>${t.e}</span><b>= ${fixed(t.r)}</b></button>`).join(''); tp.dataset.n = n + '|' + FIX; tp.scrollTop = tp.scrollHeight; }
+  /* cinta: al editar una operación anterior, se escribe dentro de su propia fila */
+  const tp = $('tape'), ed = st.edit, key = st.tape.length + '|' + FIX + '|' + ed + (ed !== null ? '|' + e + '|' + c + '|' + st.res : '');
+  $('ex').hidden = $('rs').hidden = ed !== null;
+  if (tp.dataset.n !== key) {
+    tp.innerHTML = st.tape.map((t, i) => i === ed
+      ? `<div class="tr ed" role="listitem" aria-label="Editando ${t.e}"><span>${e.slice(0, c)}<span class="caret" aria-hidden="true"></span>${e.slice(c)}</span><b>= ${fixed(st.res)}</b></div>`
+      : `<button class="tr" role="listitem" data-tp="${i}" aria-label="${t.e} igual a ${t.r}. Tocar para editar"><span>${t.e}</span><b>= ${fixed(t.r)}</b></button>`).join('');
+    const was = tp.dataset.n; tp.dataset.n = key;
+    const row = tp.querySelector('.ed');
+    if (row) { if (!was || !was.includes('|' + ed + '|')) row.scrollIntoView({ block: 'nearest' }); } else tp.scrollTop = tp.scrollHeight;
+  }
   $('rs').setAttribute('aria-label', (st.fin ? 'Resultado ' : 'Resultado parcial ') + st.res);
 };
 const evalExpr = (s) => {
@@ -447,13 +458,17 @@ $('pad').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const [l, , a] = keys[+b.dataset.i]; const act = a || l;
   const x = st.expr, c = st.cur;
-  const fresh = st.done && !x;
+  const fresh = st.done && !x && st.edit === null;
   if (act === 'del') { if (fresh) reopen(); else if (c > 0) { st.expr = x.slice(0, c - 1) + x.slice(c); st.cur = c - 1; } }
-  /* AC borra la operación que se escribe; con la línea vacía, borra también las anteriores */
-  else if (act === 'ac') { if (!x) st.tape = []; st.expr = ''; st.res = '0'; st.cur = 0; }
+  /* AC: editando, cancela y deja la operación como estaba; si no, borra la línea, y con la línea vacía borra también las anteriores */
+  else if (act === 'ac') { if (st.edit !== null) { endEdit(); show(); return; } if (!x) st.tape = []; st.expr = ''; st.res = '0'; st.cur = 0; }
   else if (act === 'eq') {
     if (!x) return; calc();
-    if (st.res !== 'Error') { histAdd(); st.tape.push({ e: x, r: st.res }); st.tape = st.tape.slice(-60); st.expr = ''; st.cur = 0; st.done = true; }
+    if (st.res !== 'Error') {
+      histAdd();
+      if (st.edit !== null) { st.tape[st.edit] = { e: x, r: st.res }; endEdit(); }
+      else { st.tape.push({ e: x, r: st.res }); st.tape = st.tape.slice(-60); st.expr = ''; st.cur = 0; st.done = true; }
+    }
     show(); return;
   }
   /* después de =, si empieza con un signo sigue con el resultado anterior; si empieza con un número, es una operación nueva */
@@ -466,11 +481,21 @@ fixPaint();
 /* la cinta siempre muestra lo último aunque cambie de alto (aviso de memorias, teclado) */
 if (window.ResizeObserver) new ResizeObserver(() => { $('tape').scrollTop = $('tape').scrollHeight; }).observe($('tape'));
 /* ⌫ o las flechas justo después de = traen la última operación para corregirla */
-const reopen = () => { const t = st.tape.pop(); if (t) { st.expr = t.e; st.cur = t.e.length; } };
-$('cl').addEventListener('click', () => { if (st.done && !st.expr) { reopen(); preview(); } else st.cur--; show(); });
-$('cr').addEventListener('click', () => { if (st.done && !st.expr) { reopen(); preview(); } else st.cur++; show(); });
-/* tocar una operación anterior pone su resultado donde está el cursor */
-$('tape').addEventListener('click', (e) => { const b = e.target.closest('[data-tp]'); if (!b) return; const v = st.tape[+b.dataset.tp].r, val = v.startsWith('-') ? `(${v})` : v; st.expr = st.expr.slice(0, st.cur) + val + st.expr.slice(st.cur); st.cur += val.length; preview(); show(); });
+/* editar una operación anterior: se carga en su fila; lo que se estaba escribiendo abajo queda guardado */
+const startEdit = (i) => {
+  if (st.edit === null) st.draft = { e: st.expr, c: st.cur, done: st.done, res: st.res };
+  st.edit = i; st.expr = st.tape[i].e; st.cur = st.expr.length; preview();
+};
+const endEdit = () => {
+  const d = st.draft || { e: '', c: 0, done: true, res: '0' }; st.edit = null; st.draft = null;
+  st.expr = d.e; st.cur = d.c; if (d.e) preview(); else { st.res = d.res; st.fin = true; } st.done = !d.e;
+  if (!d.e && st.tape.length) st.res = st.tape[st.tape.length - 1].r;
+};
+const reopen = () => { if (st.tape.length) startEdit(st.tape.length - 1); };
+$('cl').addEventListener('click', () => { if (st.done && !st.expr && st.edit === null) reopen(); else st.cur--; show(); });
+$('cr').addEventListener('click', () => { if (st.done && !st.expr && st.edit === null) reopen(); else st.cur++; show(); });
+/* tocar una operación anterior la abre para corregirla en su misma fila */
+$('tape').addEventListener('click', (e) => { const b = e.target.closest('[data-tp]'); if (!b) return; startEdit(+b.dataset.tp); show(); });
 
 /* historial: se guarda cada operación al tocar = (últimas 40, quedan en el teléfono) */
 let HIST = [];
