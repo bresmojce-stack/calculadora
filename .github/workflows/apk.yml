@@ -48,7 +48,7 @@ jobs:
           mkdir -p "$A"
           cp index.html manifest.webmanifest "$A"/
           cp -r fonts icons "$A"/
-          V=$(grep -o 'Versión [0-9]*' index.html | head -1 | grep -o '[0-9]*')
+          V=$(grep -o "Versión [0-9]*" index.html | head -1 | grep -o "[0-9]*"); V=${V:-1}
           echo "APK_VERSION_NAME=$V" >> "$GITHUB_ENV"
           echo "APK_VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
 
