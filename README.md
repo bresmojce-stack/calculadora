@@ -5,7 +5,7 @@ Funciona en Android y iPhone, se adapta a cualquier pantalla y **trabaja sin int
 
 **Dirección de la app:** https://bresmojce-stack.github.io/calculadora/
 
-Versión actual: **59**
+Versión actual: **60**
 
 ---
 
@@ -29,6 +29,7 @@ Versión actual: **59**
 - **Concreto**: cámaras, sardineles, losas y muros, con materiales.
 - **Coordenadas**: distancia y azimut, desplazar, área, replanteo y abscisado.
 - **Niveles**: paso de cambio, vías (rasante, estructura, cotas del eje), terrazas y tubería.
+- **Geometría**: curva (radio, ángulo, longitud, cuerda, flecha, tangente), cuadrado, rectángulo, círculo, triángulos y trapecio, con sus fórmulas.
 - **Conversiones**: longitud, área, volumen, masa, velocidad, caudal, presión, fuerza, ángulos, pendiente y temperatura.
 - **Modo sol** (claro, para pleno sol) y **modo sombra** (oscuro).
 - **Teclado propio**: solo punto decimal, nunca coma. El teclado nunca tapa la casilla en la que se escribe.
@@ -87,6 +88,23 @@ Los ángulos se escriben en grados, minutos y segundos con la tecla ° ′ ″.
   - **Tabla cada 3 o 5 m** desde el eje: batea, grava (arriba del colchón) y excavación (grava − colchón). Marca las paredes de las cámaras.
   - **Tubo a tubo** desde la pared de la cámara inicial: cada medida se suma a la anterior y da la batea y la cota del espigo (batea + batea a espigo). Al llenar el último tubo aparece otro. Abajo dice cuánto falta para la pared de la cámara final.
 
+### Geometría
+Se elige la figura, se ve el dibujo y las fórmulas, y con los datos que se tengan sale el resto (marcado «calculado»).
+Si hay más datos de los necesarios, la app usa los últimos que se escribieron y avisa si los otros no cuadran.
+
+| Figura | Datos | Con cuántos sale el resto |
+|---|---|---|
+| Curva | radio, ángulo (viene en 90°, botones 90/60/45), longitud, cuerda, flecha, tangente; ancho opcional | 2 |
+| Cuadrado | lado, área, perímetro, diagonal | 1 |
+| Rectángulo | largo, ancho, área, perímetro, diagonal | 2 |
+| Círculo | radio, diámetro, perímetro, área | 1 |
+| Triángulo rectángulo | catetos, hipotenusa, ángulos α y β, área | 2 |
+| Triángulo | tres lados y tres ángulos (da el área) | 3 |
+| Trapecio | base mayor, base menor, altura, área | 3 |
+
+- **Curva**: con el radio y 90° da la longitud (1/4 del círculo), la cuerda, la flecha y la tangente (a 90° es igual al radio). Con cuerda y flecha medidas en obra saca el radio. Con el ancho del sardinel o andén da la longitud por el borde de R + ancho y de R − ancho.
+- **Triángulo**: si con dos lados y un ángulo puede haber dos triángulos, avisa y muestra el de ángulos más cerrados.
+
 ### Conversiones
 Se escribe en cualquiera de las dos casillas y la otra se calcula. El botón ⇅ cambia las unidades de lado.
 Muestra la fórmula («Multiplicar por» / «Dividir entre») y una tabla con todas las equivalencias.
@@ -139,6 +157,9 @@ El número de versión aparece abajo en la pantalla principal.
 ---
 
 ## Historial de cambios
+
+### Versión 60: módulo de Geometría
+- Curva, cuadrado, rectángulo, círculo, triángulo rectángulo, triángulo y trapecio: con los datos que se tengan sale el resto, con dibujo y fórmulas.
 
 ### Versión 59: ícono propio
 - Ícono nuevo: calculadora con casco de obra y retroexcavadora, en negro y amarillo.
@@ -200,7 +221,7 @@ Se construyó paso a paso según las pruebas en campo:
 2. **Una sola página.** Toda la app está en `index.html` (HTML, estilos y JavaScript sin librerías externas), así carga rápido y funciona sin señal.
 3. **Pruebas antes de publicar.** Cada versión se probó con un navegador automático (Chromium con Playwright):
    - Tamaños de pantalla: iPhone SE, iPhone 14, iPhone 15 Pro Max, Galaxy S8, Galaxy A55, Pixel 7, Moto G4 e iPad Mini. Ninguna pantalla se desborda y la tecla = siempre se ve.
-   - Que el teclado no tape ninguna de las 114 casillas de los módulos (en tres tamaños de pantalla).
+   - Que el teclado no tape ninguna casilla de los módulos (222 revisadas en tres tamaños de pantalla, incluida Geometría).
    - Que funcione sin internet (se corta la red y se recarga).
    - Que la app sea instalable (sin errores de instalación de Chrome).
    - Que Limpiar deje todo en blanco y no queden datos guardados.
@@ -235,4 +256,5 @@ Se construyó paso a paso según las pruebas en campo:
 
 ## Pendiente
 
+- Queda un espacio **Libre** en la pantalla principal.
 - Ideas para más adelante: guardar varios tramos de tubería seguidos, o más tipos de cámara.

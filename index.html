@@ -98,6 +98,7 @@ button{font:inherit;color:inherit}
 .hd h1{margin:0;font-size:24px;line-height:1.1;font-weight:800}
 .home{margin-left:auto}
 .cvc{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.gfl{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font:700 14px/1.35 'Chivo Mono',monospace;color:var(--ink)}.gfl small{font:500 12px Inter,system-ui,sans-serif;color:var(--muted)}
 .cvc .pt{font-size:12px;min-height:44px;height:auto;padding:4px 2px}
 .cvb{padding:12px;display:flex;flex-direction:column;gap:10px}
 .cvr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px;align-items:center}
@@ -318,6 +319,20 @@ button{font:inherit;color:inherit}
     <div id="cvtab"></div>
   </section>
 
+  <section class="scr" id="s-geo" aria-label="Geometría">
+    <div class="hd">
+      <button class="k back" data-go="calc" aria-label="Volver a la calculadora"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div><h1>Geometría</h1><div class="sub">Figuras y fórmulas</div></div>
+      <button class="k back clr" data-clr="geo" aria-label="Limpiar todos los datos de Geometría"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 3.5l-8 8"/><path d="M10 9l5 5"/><path d="M10 9c-2.2 1.2-4.6 1.7-7 1.6 0 3.6 1.9 7.6 5.6 10.4 1.2-2.4 3.6-4.8 6.4-7"/><path d="M6.5 14.5l2 2M5 17.5l1.6 1.6"/></svg><span>Limpiar</span></button>
+    </div>
+    <div class="parts cvc" id="gtabs" role="group" aria-label="Figura"></div>
+    <div class="fig" id="gfig"></div>
+    <div class="warn" id="gwarn" role="status" hidden></div>
+    <div style="display:flex;flex-direction:column;gap:10px" id="gfields"></div>
+    <div class="res"><div style="font-size:12.5px;font-weight:700" id="gtitle"></div><b id="gbig"></b><div class="tl" id="glines"></div></div>
+    <div id="gform"></div>
+  </section>
+
   <section class="scr" id="s-libre" aria-label="Espacio libre">
     <div class="hd">
       <button class="k back" data-go="calc" aria-label="Volver a la calculadora"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -353,7 +368,7 @@ button{font:inherit;color:inherit}
     <div class="kpg" id="kpg"></div>
   </div>
   <div class="inst" id="inst" hidden><button class="k" id="instb">Instalar la app en este celular</button><div class="tag" id="instm"></div></div>
-  <div class="tag">Versión 59 · funciona sin internet · al abrir todo empieza en blanco</div>
+  <div class="tag">Versión 60 · funciona sin internet · al abrir todo empieza en blanco</div>
 </div>
 
 <script>
@@ -367,8 +382,8 @@ let store = null; try { store = window.localStorage; } catch (e) {}
 const RESET = {};
 
 /* pantalla sin datos todavía (sin contar cantidad, desperdicio, vuelos e intervalos): no se muestran advertencias */
-const FIJOS = ['n', 'nq', 'desp', 'vs', 'vi', 'vt', 'Int', 'vInt', 'uPi', 'uPf', 'uCol'];
-const blank = () => ![...document.querySelectorAll('.scr.show input.in')].some((i) => i.value !== '' && !i.closest('.autof') && !FIJOS.includes(i.dataset.k || i.dataset.tk || i.dataset.nk || i.dataset.ub));
+const FIJOS = ['n', 'nq', 'desp', 'vs', 'vi', 'vt', 'Int', 'vInt', 'uPi', 'uPf', 'uCol', 'arc.D'];
+const blank = () => ![...document.querySelectorAll('.scr.show input.in')].some((i) => i.value !== '' && !i.closest('.autof') && !FIJOS.includes(i.dataset.k || i.dataset.tk || i.dataset.nk || i.dataset.ub || i.dataset.gk));
 
 /* pantallas */
 const go = (name) => {
@@ -565,8 +580,8 @@ memPaint();
 document.querySelectorAll('[data-soon]').forEach((b) => b.addEventListener('click', () => { st.res = 'Por definir'; show(); }));
 
 /* bloques */
-$('blocks').innerHTML = '<button class="k cx" data-go="concreto">Concreto</button><button class="k cx" data-go="topo">Coordenadas</button><button class="k cx" data-go="niv">Niveles</button><button class="k cx" data-go="conv">Conversiones</button>' +
-  [1, 2].map(() => '<button class="k sl" data-go="libre">Libre</button>').join('');
+$('blocks').innerHTML = '<button class="k cx" data-go="concreto">Concreto</button><button class="k cx" data-go="topo">Coordenadas</button><button class="k cx" data-go="niv">Niveles</button><button class="k cx" data-go="conv">Conversiones</button><button class="k cx" data-go="geo">Geometría</button>' +
+  [1].map(() => '<button class="k sl" data-go="libre">Libre</button>').join('');
 
 /* concreto */
 const L = 'stroke:var(--draw);stroke-width:2.5;stroke-linejoin:round';
@@ -1209,7 +1224,8 @@ topoRender();
 const ICN = {
   lvl: 'M28 12 L18 32 M28 12 L28 32 M28 12 L38 32 M19 4 h18 v8 h-18 Z M37 7 h5',
   az: 'M10 30 L28 6 L46 30 M28 6 v24 M22 14 a9 9 0 0 1 12 0',
-  conv: 'M8 12 H46 M38 5 L46 12 L38 19 M48 28 H10 M18 21 L10 28 L18 35'
+  conv: 'M8 12 H46 M38 5 L46 12 L38 19 M48 28 H10 M18 21 L10 28 L18 35',
+  geo: 'M6 30 H30 V8 Z M36 30 A14 14 0 0 1 50 16 M36 30 H50 V16'
 };
 const nrm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const SX = [
@@ -1248,7 +1264,14 @@ const SX = [
   ['Conversiones · Pendiente', 'Conversiones', () => ICN.conv, () => { NAV.conv('pen'); go('conv'); }, 'pendiente porcentaje grados talud por mil inclinacion'],
   ['Conversiones · Temperatura', 'Conversiones', () => ICN.conv, () => { NAV.conv('tem'); go('conv'); }, 'temperatura celsius fahrenheit kelvin'],
   ['Terrazas', 'Niveles', () => ICN.lvl, () => { NAV.niv('ter'); go('niv'); }, 'terraza terrazas explanacion plataforma nivel cota 0 acabado cimentacion roca excavacion area'],
-  ['Tubería', 'Niveles', () => ICN.lvl, () => { NAV.niv('tub'); go('niv'); }, 'tuberia tubo alcantarillado batea pendiente colector nivel']
+  ['Tubería', 'Niveles', () => ICN.lvl, () => { NAV.niv('tub'); go('niv'); }, 'tuberia tubo alcantarillado batea pendiente colector nivel'],
+  ['Curva (radio y longitud)', 'Geometría', () => ICN.geo, () => { NAV.geo('arc'); go('geo'); }, 'curva arco radio longitud cuerda flecha tangente angulo sardinel esquina 90 geometria'],
+  ['Cuadrado', 'Geometría', () => ICN.geo, () => { NAV.geo('cua'); go('geo'); }, 'cuadrado lado area perimetro diagonal geometria'],
+  ['Rectángulo', 'Geometría', () => ICN.geo, () => { NAV.geo('rec'); go('geo'); }, 'rectangulo largo ancho area perimetro diagonal geometria'],
+  ['Círculo', 'Geometría', () => ICN.geo, () => { NAV.geo('cir'); go('geo'); }, 'circulo circunferencia radio diametro perimetro area pi geometria'],
+  ['Triángulo rectángulo', 'Geometría', () => ICN.geo, () => { NAV.geo('trr'); go('geo'); }, 'triangulo rectangulo cateto hipotenusa pitagoras angulo seno coseno tangente geometria'],
+  ['Triángulo', 'Geometría', () => ICN.geo, () => { NAV.geo('tri'); go('geo'); }, 'triangulo lados angulos ley de senos cosenos area geometria'],
+  ['Trapecio', 'Geometría', () => ICN.geo, () => { NAV.geo('tra'); go('geo'); }, 'trapecio base mayor menor altura area geometria']
 ];
 const ico = (d) => `<svg width="46" height="30" viewBox="0 0 56 34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const hl = (t, q) => { if (!q) return t; const i = nrm(t).indexOf(q); return i < 0 ? t : `${t.slice(0, i)}<mark>${t.slice(i, i + q.length)}</mark>${t.slice(i + q.length)}`; };
@@ -1787,6 +1810,246 @@ document.addEventListener('kpmove', () => { if (((NV.tab === 'via' && NV.vs === 
 nRender();
 }
 
+/* ===== Geometría: figuras con sus fórmulas; con los datos que se tienen sale el resto ===== */
+{
+const RAD = Math.PI / 180;
+/* [clave, letra, nombre, unidad, es ángulo] */
+const GF = {
+  arc: { nm: 'Curva', N: 2, f: [['R', 'R', 'Radio', 'm'], ['D', 'Δ', 'Ángulo central', '°', 1], ['L', 'L', 'Longitud de la curva', 'm'], ['c', 'c', 'Cuerda (de punta a punta)', 'm'], ['f', 'f', 'Flecha (en el medio)', 'm'], ['T', 'T', 'Tangente (punta al cruce)', 'm']] },
+  cua: { nm: 'Cuadrado', N: 1, f: [['a', 'a', 'Lado', 'm'], ['A', 'A', 'Área', 'm²'], ['P', 'P', 'Perímetro', 'm'], ['d', 'd', 'Diagonal', 'm']] },
+  rec: { nm: 'Rectángulo', N: 2, f: [['a', 'a', 'Largo', 'm'], ['b', 'b', 'Ancho', 'm'], ['A', 'A', 'Área', 'm²'], ['P', 'P', 'Perímetro', 'm'], ['d', 'd', 'Diagonal', 'm']] },
+  cir: { nm: 'Círculo', N: 1, f: [['r', 'r', 'Radio', 'm'], ['d', 'd', 'Diámetro', 'm'], ['P', 'P', 'Perímetro', 'm'], ['A', 'A', 'Área', 'm²']] },
+  trr: { nm: 'Triáng. rectángulo', N: 2, f: [['a', 'a', 'Cateto a', 'm'], ['b', 'b', 'Cateto b', 'm'], ['c', 'c', 'Hipotenusa', 'm'], ['al', 'α', 'Ángulo α (frente a a)', '°', 1], ['be', 'β', 'Ángulo β (frente a b)', '°', 1], ['A', 'A', 'Área', 'm²']] },
+  tri: { nm: 'Triángulo', N: 3, f: [['a', 'a', 'Lado a', 'm'], ['b', 'b', 'Lado b', 'm'], ['c', 'c', 'Lado c', 'm'], ['A', 'A', 'Ángulo A (frente a a)', '°', 1], ['B', 'B', 'Ángulo B (frente a b)', '°', 1], ['C', 'C', 'Ángulo C (frente a c)', '°', 1]] },
+  tra: { nm: 'Trapecio', N: 3, f: [['B', 'B', 'Base mayor', 'm'], ['b', 'b', 'Base menor', 'm'], ['h', 'h', 'Altura', 'm'], ['A', 'A', 'Área', 'm²']] }
+};
+const GCOL = ['red', 'blue', 'green', 'c3', 'c5', 'ink'];
+const G = st.g = { fig: 'arc', v: {}, ord: {} };
+const gClear = () => { for (const k in GF) { G.v[k] = {}; G.ord[k] = []; } G.v.arc.D = '90'; G.ord.arc = ['D']; };
+gClear();
+const gp = (v) => (v === '' || v == null) ? NaN : dmsParse(v);
+const bad = (t) => ({ err: t });
+
+/* curva: todo sale del radio R y el ángulo Δ */
+const gA = { L: (d) => Math.PI * d / 180, c: (d) => 2 * Math.sin(d * RAD / 2), f: (d) => 1 - Math.cos(d * RAD / 2), T: (d) => Math.tan(d * RAD / 2) };
+/* busca el primer ángulo (de 0 a hi) donde fn(Δ) = 0 */
+const root = (fn, hi) => {
+  const n = 3600; let a = 1e-6, fa = fn(a);
+  for (let i = 1; i <= n; i++) {
+    const b = i === n ? hi - 1e-6 : hi * i / n, fb = fn(b);
+    if (isFinite(fa) && isFinite(fb) && fa * fb <= 0) {
+      let lo = a, h = b, flo = fa;
+      for (let j = 0; j < 90; j++) { const m = (lo + h) / 2, fm = fn(m); if (flo * fm <= 0) h = m; else { lo = m; flo = fm; } }
+      return (lo + h) / 2;
+    }
+    a = b; fa = fb;
+  }
+  return NaN;
+};
+const SOL = {
+  arc: (k) => {
+    let R = k.R, D = k.D; const ks = Object.keys(k).filter((x) => x !== 'R' && x !== 'D');
+    if (isFinite(D) && D >= 360) return bad('El ángulo debe ser menor de 360°.');
+    const hi = (xs) => xs.includes('T') ? 180 : 360, no = 'Con esos datos no se forma una curva: revíselos.';
+    if (isFinite(R) && isFinite(D)) { /* listo */ }
+    else if (isFinite(R)) {
+      const x = ks[0], v = k[x] / R;
+      if (x === 'c' && v > 2) return bad('La cuerda no puede ser mayor que el diámetro (2 × radio).');
+      D = root((d) => gA[x](d) - v, hi([x])); if (!isFinite(D)) return bad(no);
+    } else if (isFinite(D)) {
+      const x = ks[0]; if (x === 'T' && D >= 180) return bad('Con 180° o más la tangente no existe.');
+      R = k[x] / gA[x](D);
+    } else {
+      const [x, y] = ks, v = k[x] / k[y];
+      D = root((d) => gA[x](d) / gA[y](d) - v, hi(ks)); if (!isFinite(D)) return bad(no);
+      R = k[x] / gA[x](D);
+    }
+    return { R, D, L: R * gA.L(D), c: R * gA.c(D), f: R * gA.f(D), T: D < 180 - 1e-9 ? R * gA.T(D) : NaN };
+  },
+  cua: (k) => { const a = isFinite(k.a) ? k.a : isFinite(k.A) ? Math.sqrt(k.A) : isFinite(k.P) ? k.P / 4 : k.d / Math.SQRT2; return { a, A: a * a, P: 4 * a, d: a * Math.SQRT2 }; },
+  cir: (k) => { const r = isFinite(k.r) ? k.r : isFinite(k.d) ? k.d / 2 : isFinite(k.P) ? k.P / (2 * Math.PI) : Math.sqrt(k.A / Math.PI); return { r, d: 2 * r, P: 2 * Math.PI * r, A: Math.PI * r * r }; },
+  rec: (k) => {
+    let { a, b } = k; const { A, P, d } = k, no = bad('Esos datos no forman un rectángulo: revíselos.');
+    const otro = (s) => isFinite(A) ? A / s : isFinite(P) ? P / 2 - s : d > s ? Math.sqrt(d * d - s * s) : NaN;
+    if (isFinite(a) && isFinite(b)) { /* listo */ } else if (isFinite(a)) b = otro(a); else if (isFinite(b)) a = otro(b);
+    else {
+      /* s = largo + ancho, p = largo × ancho: son las raíces de t² − s·t + p = 0 */
+      let s, p;
+      if (isFinite(A) && isFinite(P)) { s = P / 2; p = A; } else if (isFinite(A)) { s = Math.sqrt(d * d + 2 * A); p = A; } else { s = P / 2; p = (s * s - d * d) / 2; }
+      const q = s * s - 4 * p; if (!(q >= -1e-9) || !(p > 0)) return no;
+      const r = Math.sqrt(Math.max(0, q)); a = (s + r) / 2; b = (s - r) / 2;
+    }
+    if (!(a > 0 && b > 0)) return no;
+    return { a, b, A: a * b, P: 2 * (a + b), d: Math.hypot(a, b) };
+  },
+  trr: (k) => {
+    let { a, b, al } = k; const { c, be, A } = k;
+    if (isFinite(be) && !isFinite(al)) al = 90 - be;
+    if (isFinite(al) && !(al > 0 && al < 90)) return bad('Los ángulos α y β van entre 0° y 90°.');
+    const t = al * RAD;
+    if (isFinite(a) && isFinite(b)) { /* listo */ }
+    else if (isFinite(c) && (isFinite(a) || isFinite(b))) { const s = isFinite(a) ? a : b; if (c <= s) return bad('La hipotenusa debe ser mayor que el cateto.'); if (isFinite(a)) b = Math.sqrt(c * c - a * a); else a = Math.sqrt(c * c - b * b); }
+    else if (isFinite(al)) {
+      if (isFinite(a)) b = a / Math.tan(t); else if (isFinite(b)) a = b * Math.tan(t);
+      else if (isFinite(c)) { a = c * Math.sin(t); b = c * Math.cos(t); }
+      else if (isFinite(A)) { b = Math.sqrt(2 * A / Math.tan(t)); a = b * Math.tan(t); }
+      else return bad('Con solo los ángulos falta un lado.');
+    } else if (isFinite(A)) {
+      if (isFinite(a)) b = 2 * A / a; else if (isFinite(b)) a = 2 * A / b;
+      else { const q = c * c - 4 * A; if (q < 0) return bad('Esa área es muy grande para esa hipotenusa.'); const s = Math.sqrt(c * c + 4 * A), r = Math.sqrt(q); a = (s + r) / 2; b = (s - r) / 2; }
+    }
+    if (!(a > 0 && b > 0)) return bad('Esos datos no forman un triángulo: revíselos.');
+    const A2 = Math.atan2(a, b) / RAD;
+    return { a, b, c: Math.hypot(a, b), al: A2, be: 90 - A2, A: a * b / 2, P: a + b + Math.hypot(a, b) };
+  },
+  tri: (k) => {
+    const s = [k.a, k.b, k.c], g = [k.A, k.B, k.C], fin = (x) => isFinite(x), sn = (x) => Math.sin(x * RAD); let amb = false;
+    if (g.some((x) => fin(x) && !(x > 0 && x < 180))) return bad('Cada ángulo va entre 0° y 180°.');
+    const ns = s.filter(fin).length, na = g.filter(fin).length, no = bad('Con esos datos no se forma un triángulo: revíselos.');
+    if (!ns) return bad('Con solo ángulos falta al menos un lado.');
+    if (na >= 2) {
+      const i = g.findIndex((x) => !fin(x)); if (i >= 0) g[i] = 180 - g.reduce((t, x) => t + (fin(x) ? x : 0), 0);
+      if (g.some((x) => !(x > 0))) return bad('Los ángulos suman 180° o más.');
+      const j = s.findIndex(fin), K = s[j] / sn(g[j]); for (let i2 = 0; i2 < 3; i2++) s[i2] = K * sn(g[i2]);
+    } else if (ns === 2 && na === 1) {
+      const i = g.findIndex(fin);
+      if (!fin(s[i])) { const [p, q] = [0, 1, 2].filter((x) => x !== i).map((x) => s[x]); s[i] = Math.sqrt(p * p + q * q - 2 * p * q * Math.cos(g[i] * RAD)); }
+      else {
+        /* dos lados y un ángulo que no está entre ellos: puede haber dos triángulos */
+        const j = [0, 1, 2].find((x) => x !== i && fin(s[x])), m = 3 - i - j, v = s[j] * sn(g[i]) / s[i];
+        if (v > 1 + 1e-12) return no;
+        g[j] = Math.asin(Math.min(1, v)) / RAD; if (v < 1 - 1e-9 && s[j] > s[i] && g[i] < 90) amb = true;
+        g[m] = 180 - g[i] - g[j]; if (!(g[m] > 0)) return no; s[m] = s[i] * sn(g[m]) / sn(g[i]);
+      }
+    }
+    if (!s.every(fin)) return no;
+    if (!g.every(fin)) {
+      const [a, b, c] = s; if (a + b <= c || a + c <= b || b + c <= a) return bad('Con esos lados no se cierra el triángulo: cada lado debe ser menor que la suma de los otros dos.');
+      const ang = (x, y, z) => Math.acos(Math.max(-1, Math.min(1, (y * y + z * z - x * x) / (2 * y * z)))) / RAD;
+      g[0] = ang(a, b, c); g[1] = ang(b, a, c); g[2] = 180 - g[0] - g[1];
+    }
+    return { a: s[0], b: s[1], c: s[2], A: g[0], B: g[1], C: g[2], S: s[1] * s[2] * sn(g[0]) / 2, P: s[0] + s[1] + s[2], amb };
+  },
+  tra: (k) => {
+    let { B, b, h, A } = k;
+    if (!isFinite(A)) A = (B + b) / 2 * h; else if (!isFinite(h)) h = 2 * A / (B + b); else if (!isFinite(B)) B = 2 * A / h - b; else if (!isFinite(b)) b = 2 * A / h - B;
+    if (!(B > 0 && b > 0 && h > 0)) return bad('Esos datos no forman un trapecio: revíselos.');
+    return { B, b, h, A };
+  }
+};
+const FORM = {
+  arc: ['L = π × R × Δ ÷ 180 <small>(a 90°: L = π × R ÷ 2, 1/4 del círculo)</small>', 'c = 2 × R × sen(Δ ÷ 2)', 'f = R × (1 − cos(Δ ÷ 2))', 'T = R × tan(Δ ÷ 2) <small>(a 90°: T = R)</small>', 'Con cuerda y flecha: R = c² ÷ (8 × f) + f ÷ 2'],
+  cua: ['A = a²', 'P = 4 × a', 'd = a × √2'],
+  rec: ['A = a × b', 'P = 2 × (a + b)', 'd = √(a² + b²)'],
+  cir: ['d = 2 × r', 'P = 2 × π × r = π × d', 'A = π × r²'],
+  trr: ['c² = a² + b² <small>(Pitágoras)</small>', 'sen α = a ÷ c · cos α = b ÷ c · tan α = a ÷ b', 'α + β = 90°', 'A = a × b ÷ 2'],
+  tri: ['A + B + C = 180°', 'a ÷ sen A = b ÷ sen B = c ÷ sen C', 'a² = b² + c² − 2 × b × c × cos A', 'Área = b × c × sen A ÷ 2'],
+  tra: ['A = (B + b) ÷ 2 × h']
+};
+const isAng = (fig, k) => !!(GF[fig].f.find((x) => x[0] === k) || [])[4];
+const fmt = (fig, k, v) => isAng(fig, k) ? toDMS(v) : f3(v);
+const gRender = () => {
+  $('gtabs').innerHTML = Object.entries(GF).map(([id, F]) => `<button class="pt${id === G.fig ? ' on' : ''}" data-gf="${id}" aria-pressed="${id === G.fig}">${F.nm}</button>`).join('');
+  const F = GF[G.fig], V = G.v[G.fig];
+  const fl = ([k, l, nm, u, ang], i) => `<label class="fl"><span class="fk" style="color:var(--${GCOL[i % GCOL.length]})">${l}</span><span class="fn">${nm} <small>${u}</small></span><input class="in sm" inputmode="none" readonly data-gk="${G.fig}.${k}" data-name="${nm}"${ang ? ' data-t="ang"' : ''} value="${esc(V[k] || '')}" placeholder="0" aria-label="${nm}"></label>`;
+  let h = '';
+  if (G.fig === 'arc') h += `<div class="pp"><div class="ppt">Ángulo de la curva</div><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['90', '60', '45'].map((a) => `<button class="pt${V.D === a ? ' on' : ''}" data-ga="${a}" aria-pressed="${V.D === a}">${a}°</button>`).join('')}</div></div>`;
+  h += F.f.map(fl).join('');
+  h += `<p class="note" style="margin:0 4px">Llene los datos que tiene (con ${F.N} ${F.N === 1 ? 'basta' : 'bastan'}) y el resto sale solo, marcado <b style="color:var(--green)">calculado</b>. Para que se calcule otro, bórrelo con C.${F.f.some((x) => x[4]) ? ' Los ángulos se escriben en grados, o con la tecla ° ′ ″.' : ''}</p>`;
+  if (G.fig === 'arc') h += `<label class="fl"><span class="fk" style="color:var(--muted)">w</span><span class="fn">Ancho del sardinel o andén (opcional) <small>m</small></span><input class="in sm" inputmode="none" readonly data-gk="arc.w" data-name="Ancho (opcional)" value="${esc(V.w || '')}" placeholder="0" aria-label="Ancho del sardinel o andén"></label>`;
+  $('gfields').innerHTML = h;
+  $('gform').innerHTML = `<div class="card"><div class="ct">Fórmulas · ${F.nm}</div><ul class="gfl">${FORM[G.fig].map((t) => `<li>${t}</li>`).join('')}</ul></div>`;
+  gUpdate();
+};
+const gUpdate = () => {
+  const fig = G.fig, F = GF[fig], V = G.v[fig], keys = F.f.map((x) => x[0]), nmOf = (k) => F.f.find((x) => x[0] === k)[2].split(' (')[0];
+  const ent = keys.filter((k) => isFinite(gp(V[k])));
+  /* se usan los últimos datos escritos; los demás se comprueban */
+  const ord = (G.ord[fig] || []).filter((k) => ent.includes(k)); ent.forEach((k) => { if (!ord.includes(k)) ord.unshift(k); });
+  const base = ord.slice(-F.N), w = []; let R = null;
+  if (ent.some((k) => gp(V[k]) <= 0)) w.push('Las medidas y los ángulos deben ser mayores que 0.');
+  else if (ent.length < F.N) { if (ent.length) w.push(`Faltan datos: con ${F.N} sale el resto.`); }
+  else { const k = {}; base.forEach((x) => { k[x] = gp(V[x]); }); R = SOL[fig](k); if (R.err) { w.push(R.err); R = null; } }
+  if (R) ent.filter((x) => !base.includes(x)).forEach((x) => {
+    const v = gp(V[x]); if (isFinite(R[x]) && Math.abs(R[x] - v) > 0.0005 * Math.max(1, Math.abs(R[x]))) w.push(`${nmOf(x)} no cuadra: con los otros datos da ${fmt(fig, x, R[x])}. Bórrelo con C para que se calcule.`);
+  });
+  if (R && R.amb) w.push('Con dos lados y un ángulo que no está entre ellos puede haber dos triángulos: se muestra el de ángulos más cerrados.');
+  const act = document.querySelector('#gfields .in.act'), actK = act && act.dataset.gk;
+  document.querySelectorAll('#gfields [data-gk]').forEach((el) => {
+    const k = el.dataset.gk.split('.')[1]; if (!keys.includes(k)) return;
+    const on = !ent.includes(k) && !!R && isFinite(R[k]); el.closest('.fl').classList.toggle('autof', on);
+    if (el.dataset.gk === actK) el.placeholder = on ? fmt(fig, k, R[k]) : '0';
+    else { el.placeholder = '0'; el.value = on ? fmt(fig, k, R[k]) : (V[k] || ''); }
+  });
+  let title = F.nm, big = '—', lines = [];
+  if (R) {
+    if (fig === 'arc') {
+      title = 'Longitud de la curva'; big = `${f3(R.L)} m`;
+      lines = [`Radio ${f3(R.R)} · ángulo ${toDMS(R.D)}`, `Cuerda ${f3(R.c)} · flecha ${f3(R.f)}${isFinite(R.T) ? ` · tangente ${f3(R.T)}` : ''}`];
+      if (Math.abs(R.D - 90) < 1e-9) lines.push('A 90° es 1/4 del perímetro del círculo');
+      const wd = gp(V.w);
+      if (wd > 0) { lines.push(`<b style="font-size:16px">Borde a R + ancho (${f3(R.R + wd)}): ${f3((R.R + wd) * gA.L(R.D))} m</b>`); if (R.R - wd > 0) lines.push(`<b style="font-size:16px">Borde a R − ancho (${f3(R.R - wd)}): ${f3((R.R - wd) * gA.L(R.D))} m</b>`); }
+    } else if (fig === 'trr') { title = 'Hipotenusa'; big = `${f3(R.c)} m`; lines = [`Catetos ${f3(R.a)} y ${f3(R.b)}`, `α ${toDMS(R.al)} · β ${toDMS(R.be)}`, `Área ${f3(R.A)} m² · perímetro ${f3(R.P)} m`]; }
+    else if (fig === 'tri') { title = 'Área del triángulo'; big = `${f3(R.S)} m²`; lines = [`Lados ${f3(R.a)} · ${f3(R.b)} · ${f3(R.c)}`, `A ${toDMS(R.A)} · B ${toDMS(R.B)} · C ${toDMS(R.C)}`, `Perímetro ${f3(R.P)} m`]; }
+    else if (fig === 'cir') { title = 'Área del círculo'; big = `${f3(R.A)} m²`; lines = [`Radio ${f3(R.r)} · diámetro ${f3(R.d)}`, `Perímetro ${f3(R.P)} m`]; }
+    else if (fig === 'tra') { title = 'Área del trapecio'; big = `${f3(R.A)} m²`; lines = [`Bases ${f3(R.B)} y ${f3(R.b)} · altura ${f3(R.h)}`]; }
+    else { title = `Área del ${F.nm.toLowerCase()}`; big = `${f3(R.A)} m²`; lines = [`Perímetro ${f3(R.P)} m · diagonal ${f3(R.d)} m`]; }
+  }
+  $('gtitle').innerHTML = title; $('gbig').innerHTML = big; $('glines').innerHTML = lines.map((l) => `<span>${l}</span>`).join('');
+  $('gwarn').innerHTML = w.length ? '<b>Advertencias</b><ul>' + w.map((t) => `<li>${t}</li>`).join('') + '</ul>' : ''; $('gwarn').hidden = !w.length || blank();
+  $('gfig').innerHTML = `<svg viewBox="0 0 360 166" role="img" aria-label="Dibujo de la figura">${gSvg(fig, R)}</svg>`;
+};
+/* dibujos: la forma es de muestra; los valores salen de los datos */
+const lb = (R, k, t) => R && isFinite(R[k]) ? `${t} ${fmt(G.fig, k, R[k])}` : t;
+const gSvg = (fig, R) => {
+  const S = 'stroke:var(--draw);stroke-width:3;fill:none;stroke-linejoin:round', Dd = 'stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4;fill:none';
+  if (fig === 'arc') {
+    const D = Math.max(20, Math.min(180, R ? R.D : 90)), r = D > 120 ? 92 : 108, cx = 180, cy = 152, h = D / 2 * RAD;
+    const x1 = cx - r * Math.sin(h), x2 = cx + r * Math.sin(h), y = cy - r * Math.cos(h), ym = cy - r;
+    let o = `<path d="M${cx} ${cy} L${x1} ${y} M${cx} ${cy} L${x2} ${y} M${x1} ${y} L${x2} ${y}" style="${Dd}"/>`;
+    if (D <= 120) { const py = cy - r / Math.cos(h); o += `<path d="M${x1} ${y} L${cx} ${py} L${x2} ${y}" style="stroke:var(--c5);stroke-width:1.5;fill:none"/>` + T((x1 + cx) / 2 - 8, (y + py) / 2, 'c5', lb(R, 'T', 'T'), 'end', 11); }
+    o += `<path d="M${x1} ${y} A${r} ${r} 0 0 1 ${x2} ${y}" style="stroke:var(--green);stroke-width:5;fill:none;stroke-linecap:round"/>`;
+    o += `<path d="M${cx} ${y} V${ym}" style="stroke:var(--c3);stroke-width:2"/>` + `<circle cx="${cx}" cy="${cy}" r="3.5" style="fill:var(--ink)"/>`;
+    o += T((cx + x1) / 2 - 6, (cy + y) / 2 + 4, 'red', lb(R, 'R', 'R'), 'end', 12) + T(cx, cy - 10, 'blue', 'Δ', 'middle', 13);
+    o += T(cx + 6, (y + ym) / 2 + 4, 'c3', lb(R, 'f', 'f'), 'start', 11) + T(cx, y + 14, 'ink', lb(R, 'c', 'c'), 'middle', 11);
+    o += T(x2 + 4, ym + 12, 'green', lb(R, 'L', 'L'), 'start', 12);
+    return o;
+  }
+  if (fig === 'cua' || fig === 'rec') {
+    const w = fig === 'cua' ? 120 : 200, h = 120, x = 180 - w / 2, y = 22;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" style="${S}"/><path d="M${x} ${y + h} L${x + w} ${y}" style="${Dd}"/>` +
+      T(180, y + h + 18, 'red', lb(R, 'a', 'a'), 'middle', 12) + (fig === 'rec' ? T(x + w + 6, y + h / 2 + 4, 'blue', lb(R, 'b', 'b'), 'start', 12) : '') +
+      T(180, y + h / 2 - 6, 'c5', lb(R, 'd', 'd'), 'middle', 12);
+  }
+  if (fig === 'cir') return `<circle cx="180" cy="84" r="66" style="${S}"/><path d="M114 84 H246" style="${Dd}"/><path d="M180 84 L227 37" style="stroke:var(--red);stroke-width:2"/><circle cx="180" cy="84" r="3" style="fill:var(--ink)"/>` +
+    T(210, 56, 'red', lb(R, 'r', 'r'), 'start', 12) + T(180, 102, 'blue', lb(R, 'd', 'd'), 'middle', 12) + T(252, 150, 'green', lb(R, 'P', 'P'), 'start', 11);
+  if (fig === 'trr') return `<path d="M90 140 H270 V30 Z" style="${S}"/><path d="M256 140 V126 H270" style="stroke:var(--draw);stroke-width:1.5;fill:none"/>` +
+    T(180, 158, 'blue', lb(R, 'b', 'b'), 'middle', 12) + T(276, 89, 'red', lb(R, 'a', 'a'), 'start', 12) + T(170, 78, 'green', lb(R, 'c', 'c'), 'end', 12) +
+    T(116, 134, 'c3', 'α', 'start', 13) + T(262, 50, 'c5', 'β', 'end', 13);
+  if (fig === 'tri') return `<path d="M70 140 L290 140 L210 30 Z" style="${S}"/>` +
+    T(180, 158, 'c3', lb(R, 'c', 'c'), 'middle', 12) + T(258, 82, 'red', lb(R, 'a', 'a'), 'start', 12) + T(132, 80, 'blue', lb(R, 'b', 'b'), 'end', 12) +
+    T(84, 134, 'c5', 'A', 'start', 13) + T(276, 134, 'ink', 'B', 'end', 13) + T(210, 24, 'green', 'C', 'middle', 13);
+  return `<path d="M60 140 H300 L240 40 H120 Z" style="${S}"/><path d="M120 40 V140" style="${Dd}"/>` +
+    T(180, 158, 'red', lb(R, 'B', 'B'), 'middle', 12) + T(180, 32, 'blue', lb(R, 'b', 'b'), 'middle', 12) + T(126, 94, 'green', lb(R, 'h', 'h'), 'start', 12);
+};
+NAV.geo = (f) => { G.fig = f; gRender(); };
+RESET.geo = () => { gClear(); gRender(); };
+$('gtabs').addEventListener('click', (e) => { const b = e.target.closest('[data-gf]'); if (b) NAV.geo(b.dataset.gf); });
+$('gfields').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ga]'); if (!b) return;
+  G.v.arc.D = b.dataset.ga; G.ord.arc = G.ord.arc.filter((x) => x !== 'D').concat('D'); gRender();
+});
+$('gfields').addEventListener('input', (e) => {
+  const el = e.target; if (!el.dataset.gk) return;
+  const [fg, k] = el.dataset.gk.split('.'); G.v[fg][k] = el.value;
+  const o = (G.ord[fg] || []).filter((x) => x !== k); if (el.value !== '') o.push(k); G.ord[fg] = o;
+  if (fg === 'arc' && k === 'D') document.querySelectorAll('[data-ga]').forEach((b) => { const on = b.dataset.ga === el.value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  gUpdate();
+});
+document.addEventListener('kpmove', () => { if ($('gfields').offsetParent) gUpdate(); });
+gRender();
+}
+
 /* ===== Conversiones =====
    Factores exactos por definición (SI/NIST): pulgada = 0.0254 m, pie = 0.3048 m, libra = 0.45359237 kg,
    galón EE.UU. = 231 pulg³ = 3.785411784 L, kgf = 9.80665 N, psi = 1 lbf/pulg².
@@ -1934,7 +2197,7 @@ cvRender();
     set(v);
   });
   /* al cambiar de pieza, de parte, de módulo o de pantalla se cierra */
-  document.addEventListener('click', (e) => { if (e.target.closest('[data-shape],[data-part],[data-lt],[data-go],[data-tt],[data-dm],[data-pt],[data-tm],[data-nt],[data-np],[data-vt],[data-vs],[data-ly],[data-clr],[data-cc],[data-cw],[data-uc],[data-ui],[data-utb="rm"]')) close(); }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-shape],[data-part],[data-lt],[data-go],[data-tt],[data-dm],[data-pt],[data-tm],[data-nt],[data-np],[data-vt],[data-vs],[data-ly],[data-clr],[data-cc],[data-cw],[data-uc],[data-ui],[data-utb="rm"],[data-gf],[data-ga]')) close(); }, true);
 }
 }
 
