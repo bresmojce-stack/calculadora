@@ -368,7 +368,7 @@ button{font:inherit;color:inherit}
     <div class="kpg" id="kpg"></div>
   </div>
   <div class="inst" id="inst" hidden><button class="k" id="instb">Instalar la app en este celular</button><div class="tag" id="instm"></div></div>
-  <div class="tag">Versión 60 · funciona sin internet · al abrir todo empieza en blanco</div>
+  <div class="tag">Versión 61 · funciona sin internet · al abrir todo empieza en blanco</div>
 </div>
 
 <script>
@@ -2219,6 +2219,17 @@ cvRender();
     else msg.textContent = 'Use el menú ⋮ de Chrome → «Instalar aplicación» o «Agregar a la pantalla principal».';
   });
   window.addEventListener('appinstalled', () => { box.hidden = false; document.getElementById('instb').hidden = true; msg.textContent = '✓ Instalada. Ya puede abrirla desde el ícono del celular.'; });
+}
+
+/* APK de Android: si cambió la parte Android (apk.json), avisa que hay un APK nuevo para descargar */
+if (window.AndroidApp && navigator.onLine) {
+  fetch('apk.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+    if (!(j.capa > window.AndroidApp.capa())) return;
+    const box = document.getElementById('inst'), b0 = document.getElementById('instb'), b = b0.cloneNode(true);
+    b0.replaceWith(b); box.hidden = false; b.textContent = 'Descargar el APK nuevo';
+    document.getElementById('instm').textContent = 'Hay una versión nueva de la app para Android. Descárguela e instálela encima: no se borra nada.';
+    b.onclick = () => { location.href = 'https://github.com/bresmojce-stack/calculadora/releases/latest/download/calculadora-de-obra.apk'; };
+  }).catch(() => {});
 }
 
 /* APK de Android: el botón atrás cierra el teclado o vuelve a la calculadora; en la calculadora sale de la app */

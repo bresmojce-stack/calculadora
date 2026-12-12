@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -17,10 +18,13 @@ import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
 
-/* La app es la misma página web (index.html), guardada dentro del APK: funciona sin internet. */
+/* La app se carga desde GitHub Pages y se guarda en el celular (service worker): así se actualiza sola.
+   Si la primera vez no hay internet, usa la copia que viene dentro del APK. */
 public class MainActivity extends Activity {
-    private static final String INICIO = "https://appassets.androidplatform.net/assets/index.html";
+    private static final String WEB = "https://bresmojce-stack.github.io/calculadora/";
+    private static final String COPIA = "https://appassets.androidplatform.net/assets/index.html";
     private WebView web;
+    private boolean enCopia = false;
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -43,19 +47,33 @@ public class MainActivity extends Activity {
                 return cargador.shouldInterceptRequest(r.getUrl());
             }
 
-            /* los enlaces de afuera se abren en el navegador */
+            /* sin internet y sin copia guardada: se abre la que trae el APK */
+            @Override
+            public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                if (r.isForMainFrame() && !enCopia) { enCopia = true; v.loadUrl(COPIA); }
+            }
+
+            /* los enlaces de afuera (por ejemplo, descargar el APK nuevo) se abren en el navegador */
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                if (u.toString().startsWith(WEB) && !u.getPath().endsWith(".apk")) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
                 return true;
             }
         });
         web.addJavascriptInterface(new Barra(), "AndroidBar");
+        web.addJavascriptInterface(new App(), "AndroidApp");
 
         if (estado != null) web.restoreState(estado);
-        else web.loadUrl(INICIO);
+        else web.loadUrl(WEB);
+    }
+
+    /* la página pregunta qué versión de la parte Android tiene este APK (apk.json → "capa") */
+    private static class App {
+        @JavascriptInterface
+        public int capa() { return BuildConfig.CAPA; }
     }
 
     /* el modo sol / sombra de la app pinta también las barras del celular */

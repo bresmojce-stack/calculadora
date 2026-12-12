@@ -6,6 +6,8 @@ android {
     namespace 'co.calculadora.obra'
     compileSdk 34
 
+    buildFeatures { buildConfig true }
+
     defaultConfig {
         applicationId 'co.calculadora.obra'
         minSdk 24
@@ -13,6 +15,8 @@ android {
         /* el número de versión lo pone GitHub en cada compilación */
         versionCode = Integer.parseInt(System.getenv('APK_VERSION_CODE') ?: '1')
         versionName = System.getenv('APK_VERSION_NAME') ?: '1'
+        /* versión de la parte Android: se sube en apk.json solo cuando cambia algo de Android (ícono, nombre, botón atrás) */
+        buildConfigField 'int', 'CAPA', new groovy.json.JsonSlurper().parse(rootProject.file('../apk.json')).capa.toString()
     }
 
     /* la firma solo se usa cuando GitHub tiene la clave (secreto APK_PASS) */

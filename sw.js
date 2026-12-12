@@ -1,6 +1,6 @@
 /* Guarda la app en el celular para que funcione sin internet.
    Al publicar cambios, sube el número de VERSION: así el celular descarga la versión nueva. */
-const VERSION = 'v60';
+const VERSION = 'v61';
 const CACHE = 'calculadora-' + VERSION;
 const FILES = [
   './',
@@ -31,6 +31,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  /* el aviso de APK nuevo siempre se pregunta a internet */
+  if (req.url.endsWith('apk.json')) return;
   const key = req.mode === 'navigate' ? './index.html' : req;
   e.respondWith(
     caches.open(CACHE).then((c) =>

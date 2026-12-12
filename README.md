@@ -5,7 +5,7 @@ Funciona en Android y iPhone, se adapta a cualquier pantalla y **trabaja sin int
 
 **Dirección de la app:** https://bresmojce-stack.github.io/calculadora/
 
-Versión actual: **60**
+Versión actual: **61**
 
 ---
 
@@ -155,7 +155,9 @@ Después de instalarla, ya funciona sin señal.
 Para celulares que no dejan instalar desde el navegador hay un APK con la app adentro (funciona sin internet desde el primer momento):
 - Enlace fijo: https://github.com/bresmojce-stack/calculadora/releases/latest/download/calculadora-de-obra.apk
 - Al abrirlo, Android pide permiso para «instalar apps desconocidas» (de WhatsApp, Chrome o Archivos): se da una vez.
-- Cada vez que se cambia la app, GitHub arma un APK nuevo solo (archivo `.github/workflows/apk.yml`). Para actualizar se instala el nuevo encima, sin desinstalar.
+- **Se actualiza sola**: el APK carga la app desde GitHub Pages y la guarda en el celular, igual que la versión instalada desde el navegador. Con internet trae los cambios; sin internet usa la última guardada, y si la primera vez no hay señal usa la copia que trae el APK.
+- Solo hay que instalar un APK nuevo cuando cambia la parte de Android (ícono, nombre, botón atrás). Para eso se sube el número `capa` en `apk.json`: la app avisa «Descargar el APK nuevo» y se instala encima, sin desinstalar.
+- GitHub arma el APK solo cada vez que cambia la app (archivo `.github/workflows/apk.yml`).
 - El APK va firmado con una llave que GitHub guarda cifrada en el lanzamiento «firma», con la clave del secreto `APK_PASS` (Settings → Secrets and variables → Actions). **No borre ese lanzamiento ni pierda la clave**: sin ellos los celulares no aceptan las actualizaciones y habría que desinstalar e instalar de nuevo.
 - En iPhone no existen los APK: se instala desde Safari.
 
@@ -165,6 +167,9 @@ El número de versión aparece abajo en la pantalla principal.
 ---
 
 ## Historial de cambios
+
+### Versión 61: APK de Android que se actualiza solo
+- APK con la app adentro para pasar por WhatsApp; se actualiza desde GitHub sin reinstalar.
 
 ### Versión 60: módulo de Geometría
 - Curva, cuadrado, rectángulo, círculo, triángulo rectángulo, triángulo y trapecio: con los datos que se tengan sale el resto, con dibujo y fórmulas.
@@ -249,6 +254,7 @@ Se construyó paso a paso según las pruebas en campo:
 | `fonts/` | Letras de la app (Inter y Chivo Mono), guardadas para que se vean igual sin internet |
 | `icons/` | Ícono de la app (calculadora con casco y retroexcavadora) en los tamaños para Android, iPhone y el navegador |
 | `android/` | Proyecto del APK de Android: la app dentro de una ventana web, con el botón atrás y el color de las barras |
+| `apk.json` | Versión de la parte Android: si se sube, la app avisa que hay un APK nuevo |
 | `.github/workflows/apk.yml` | Arma y publica el APK en GitHub |
 | `.nojekyll` | Hace que GitHub Pages publique los archivos tal cual |
 
