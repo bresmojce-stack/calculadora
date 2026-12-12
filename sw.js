@@ -1,6 +1,6 @@
 /* Guarda la app en el celular para que funcione sin internet.
    Al publicar cambios, sube el número de VERSION: así el celular descarga la versión nueva. */
-const VERSION = 'v50';
+const VERSION = 'v51';
 const CACHE = 'calculadora-' + VERSION;
 const FILES = [
   './',

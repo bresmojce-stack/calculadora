@@ -63,7 +63,10 @@ button{font:inherit;color:inherit}
 .mem.deleting .mk.dl{background:var(--red);color:#fff}
 .mem.saving .mk[data-m]{outline:3px solid var(--blue);outline-offset:1px}
 .mem.saving .mk.sv{background:var(--blue);color:#fff}
-#s-calc .disp{min-height:0;padding:8px 12px;gap:4px}
+/* la pantalla de operaciones crece hasta ocupar el espacio libre: el teclado queda abajo sin hueco */
+#s-calc .disp{flex:1 1 auto;min-height:0;padding:10px 14px;gap:6px}
+#s-calc .ex{font-size:clamp(20px,6vw,26px);line-height:1.3}
+#s-calc .rs{font-size:clamp(32px,11vw,50px)}
 #s-calc .bar{align-items:center}
 #s-calc .sl{font-size:clamp(10px,3vw,11.5px)}
 #s-calc .cx{font-size:clamp(10px,3vw,11.5px);font-weight:600;padding:0 4px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -314,7 +317,7 @@ button{font:inherit;color:inherit}
     </div>
     <div class="kpg" id="kpg"></div>
   </div>
-  <div class="tag">Versión 50 · funciona sin internet · al abrir todo empieza en blanco</div>
+  <div class="tag">Versión 51 · funciona sin internet · al abrir todo empieza en blanco</div>
 </div>
 
 <script>
