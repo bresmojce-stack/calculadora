@@ -87,6 +87,17 @@ button{font:inherit;color:inherit}
 .hd{display:flex;align-items:center;gap:12px}
 .hd h1{margin:0;font-size:24px;line-height:1.1;font-weight:800}
 .home{margin-left:auto}
+.cvc{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.cvc .pt{font-size:12px;min-height:44px;height:auto;padding:4px 2px}
+.cvb{padding:12px;display:flex;flex-direction:column;gap:10px}
+.cvr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px;align-items:center}
+.cvr .in{height:54px;font-size:19px}
+.cvr .sel{height:54px;font-size:15px;padding:0 8px}
+.cvsw{align-self:center;height:40px;width:120px;border-radius:20px;font-size:15px}
+.cvf{display:flex;gap:8px;align-items:baseline;font-size:14px;font-weight:600;color:var(--ink)}
+.cvf b{flex:none;background:var(--c5);color:var(--bg);border-radius:6px;padding:1px 7px;font-size:12.5px}
+.cvt td.r{font:700 14px 'Chivo Mono',monospace}
+.cvt tr.on td{background:var(--op);font-weight:800}
 .k.clr{margin-left:auto;width:58px;flex:none;padding:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--red);font:800 10.5px/1 Inter,system-ui,sans-serif}
 .k.clr+.home{margin-left:0}
 .k.clr.arm{width:76px;background:var(--red);color:var(--wink);border-color:var(--red);font-size:11px}
@@ -283,6 +294,17 @@ button{font:inherit;color:inherit}
     <div id="nsum" hidden></div>
   </section>
 
+  <section class="scr" id="s-conv" aria-label="Conversiones">
+    <div class="hd">
+      <button class="k back" data-go="calc" aria-label="Volver a la calculadora"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div><h1>Conversiones</h1><div class="sub">Unidades reales · elige qué convertir</div></div>
+      <button class="k back clr" data-clr="conv" aria-label="Limpiar todos los datos de Conversiones"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 3.5l-8 8"/><path d="M10 9l5 5"/><path d="M10 9c-2.2 1.2-4.6 1.7-7 1.6 0 3.6 1.9 7.6 5.6 10.4 1.2-2.4 3.6-4.8 6.4-7"/><path d="M6.5 14.5l2 2M5 17.5l1.6 1.6"/></svg><span>Limpiar</span></button>
+    </div>
+    <div class="parts cvc" id="cvcat" role="group" aria-label="Tipo de conversión"></div>
+    <div class="card cvb" id="cvbox"></div>
+    <div id="cvtab"></div>
+  </section>
+
   <section class="scr" id="s-libre" aria-label="Espacio libre">
     <div class="hd">
       <button class="k back" data-go="calc" aria-label="Volver a la calculadora"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -317,7 +339,7 @@ button{font:inherit;color:inherit}
     </div>
     <div class="kpg" id="kpg"></div>
   </div>
-  <div class="tag">Versión 51 · funciona sin internet · al abrir todo empieza en blanco</div>
+  <div class="tag">Versión 52 · funciona sin internet · al abrir todo empieza en blanco</div>
 </div>
 
 <script>
@@ -490,8 +512,8 @@ memPaint();
 document.querySelectorAll('[data-soon]').forEach((b) => b.addEventListener('click', () => { st.res = 'Por definir'; show(); }));
 
 /* bloques */
-$('blocks').innerHTML = '<button class="k cx" data-go="concreto">Concreto</button><button class="k cx" data-go="topo">Coordenadas</button><button class="k cx" data-go="niv">Niveles</button>' +
-  [1, 2, 3].map(() => '<button class="k sl" data-go="libre">Libre</button>').join('');
+$('blocks').innerHTML = '<button class="k cx" data-go="concreto">Concreto</button><button class="k cx" data-go="topo">Coordenadas</button><button class="k cx" data-go="niv">Niveles</button><button class="k cx" data-go="conv">Conversiones</button>' +
+  [1, 2].map(() => '<button class="k sl" data-go="libre">Libre</button>').join('');
 
 /* concreto */
 const L = 'stroke:var(--draw);stroke-width:2.5;stroke-linejoin:round';
@@ -1133,7 +1155,8 @@ topoRender();
 /* ===== búsqueda de módulos ===== */
 const ICN = {
   lvl: 'M28 12 L18 32 M28 12 L28 32 M28 12 L38 32 M19 4 h18 v8 h-18 Z M37 7 h5',
-  az: 'M10 30 L28 6 L46 30 M28 6 v24 M22 14 a9 9 0 0 1 12 0'
+  az: 'M10 30 L28 6 L46 30 M28 6 v24 M22 14 a9 9 0 0 1 12 0',
+  conv: 'M8 12 H46 M38 5 L46 12 L38 19 M48 28 H10 M18 21 L10 28 L18 35'
 };
 const nrm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const SX = [
@@ -1159,6 +1182,18 @@ const SX = [
   ['Vías · Rasante', 'Niveles', () => ICN.lvl, () => { NAV.niv('via', 'ras'); go('niv'); }, 'via vias rasante pendiente cota inicio final longitud tramo nivel'],
   ['Vías · Estructura (capas)', 'Niveles', () => ICN.lvl, () => { NAV.niv('via', 'est'); go('niv'); }, 'via vias estructura capas asfalto base subbase excavacion espesor pavimento'],
   ['Vías · Cotas', 'Niveles', () => ICN.lvl, () => { NAV.niv('via', 'cot'); go('niv'); }, 'via vias cotas rasante capas fondo excavacion tabla abscisa'],
+  ['Conversiones', 'Conversiones', () => ICN.conv, () => { NAV.conv(); go('conv'); }, 'convertir conversion unidades equivalencia'],
+  ['Conversiones · Longitud', 'Conversiones', () => ICN.conv, () => { NAV.conv('lon'); go('conv'); }, 'longitud metro pie pulgada yarda vara milla km cm mm distancia'],
+  ['Conversiones · Área', 'Conversiones', () => ICN.conv, () => { NAV.conv('are'); go('conv'); }, 'area superficie m2 hectarea fanegada plaza cuadra acre vara cuadrada pie cuadrado'],
+  ['Conversiones · Volumen', 'Conversiones', () => ICN.conv, () => { NAV.conv('vol'); go('conv'); }, 'volumen litro galon m3 metro cubico pie cubico yarda cubica barril'],
+  ['Conversiones · Masa', 'Conversiones', () => ICN.conv, () => { NAV.conv('mas'); go('conv'); }, 'masa peso kilo libra arroba carga tonelada gramo onza'],
+  ['Conversiones · Velocidad', 'Conversiones', () => ICN.conv, () => { NAV.conv('vel'); go('conv'); }, 'velocidad km/h m/s millas nudos'],
+  ['Conversiones · Caudal', 'Conversiones', () => ICN.conv, () => { NAV.conv('cau'); go('conv'); }, 'caudal litros por segundo l/s m3/h galones por minuto gpm agua tuberia'],
+  ['Conversiones · Presión', 'Conversiones', () => ICN.conv, () => { NAV.conv('pre'); go('conv'); }, 'presion resistencia psi mpa kg/cm2 kpa bar atm concreto'],
+  ['Conversiones · Fuerza', 'Conversiones', () => ICN.conv, () => { NAV.conv('fue'); go('conv'); }, 'fuerza carga kn kgf tonelada fuerza newton libra fuerza kip'],
+  ['Conversiones · Ángulos', 'Conversiones', () => ICN.conv, () => { NAV.conv('ang'); go('conv'); }, 'angulos grados minutos segundos gon centesimal radian milesimas'],
+  ['Conversiones · Pendiente', 'Conversiones', () => ICN.conv, () => { NAV.conv('pen'); go('conv'); }, 'pendiente porcentaje grados talud por mil inclinacion'],
+  ['Conversiones · Temperatura', 'Conversiones', () => ICN.conv, () => { NAV.conv('tem'); go('conv'); }, 'temperatura celsius fahrenheit kelvin'],
   ['Terrazas', 'Niveles', () => ICN.lvl, () => { NAV.niv('ter'); go('niv'); }, 'terraza terrazas explanacion plataforma nivel cota 0 acabado cimentacion roca excavacion area'],
   ['Tubería', 'Niveles', () => ICN.lvl, () => { NAV.niv('tub'); go('niv'); }, 'tuberia tubo alcantarillado batea pendiente colector nivel']
 ];
@@ -1558,6 +1593,103 @@ document.addEventListener('kpmove', () => { if (NV.tab === 'via' && NV.vs === 'r
 nRender();
 }
 
+/* ===== Conversiones =====
+   Factores exactos por definición (SI/NIST): pulgada = 0.0254 m, pie = 0.3048 m, libra = 0.45359237 kg,
+   galón EE.UU. = 231 pulg³ = 3.785411784 L, kgf = 9.80665 N, psi = 1 lbf/pulg².
+   Unidades colombianas: vara = 0.80 m, fanegada = plaza = cuadra = 6400 m² (100 × 100 varas),
+   libra = 500 g, arroba = 12.5 kg, carga = 125 kg. */
+{
+const LBF = 4.4482216152605, IN2 = 0.0254 * 0.0254;
+/* [id, nombre, símbolo, factor a la unidad base] ; en las no lineales, a: a base, b: desde base */
+const CV = {
+  lon: ['Longitud', 'm', [['mm', 'Milímetro', 'mm', 0.001], ['cm', 'Centímetro', 'cm', 0.01], ['m', 'Metro', 'm', 1], ['km', 'Kilómetro', 'km', 1000],
+    ['in', 'Pulgada', 'pulg', 0.0254], ['ft', 'Pie', 'pie', 0.3048], ['yd', 'Yarda', 'yd', 0.9144], ['vara', 'Vara (Colombia)', 'vara', 0.8],
+    ['mi', 'Milla', 'mi', 1609.344], ['nmi', 'Milla náutica', 'M', 1852]]],
+  are: ['Área', 'm²', [['cm2', 'Centímetro cuadrado', 'cm²', 1e-4], ['m2', 'Metro cuadrado', 'm²', 1], ['ha', 'Hectárea', 'ha', 1e4], ['km2', 'Kilómetro cuadrado', 'km²', 1e6],
+    ['in2', 'Pulgada cuadrada', 'pulg²', IN2], ['ft2', 'Pie cuadrado', 'pie²', 0.09290304], ['yd2', 'Yarda cuadrada', 'yd²', 0.83612736], ['v2', 'Vara cuadrada', 'vara²', 0.64],
+    ['fan', 'Fanegada · plaza · cuadra', 'fan', 6400], ['ac', 'Acre', 'ac', 4046.8564224]]],
+  vol: ['Volumen', 'm³', [['ml', 'Mililitro (cm³)', 'ml', 1e-6], ['l', 'Litro', 'L', 0.001], ['m3', 'Metro cúbico', 'm³', 1],
+    ['in3', 'Pulgada cúbica', 'pulg³', 0.0254 ** 3], ['ft3', 'Pie cúbico', 'pie³', 0.3048 ** 3], ['yd3', 'Yarda cúbica', 'yd³', 0.9144 ** 3],
+    ['gal', 'Galón (EE.UU.)', 'gal', 0.003785411784], ['galuk', 'Galón imperial', 'gal UK', 0.00454609], ['bbl', 'Barril (petróleo)', 'bbl', 0.158987294928]]],
+  mas: ['Masa', 'kg', [['g', 'Gramo', 'g', 0.001], ['kg', 'Kilogramo', 'kg', 1], ['t', 'Tonelada', 't', 1000],
+    ['lbc', 'Libra (Colombia)', 'lb', 0.5], ['lb', 'Libra (EE.UU.)', 'lb US', 0.45359237], ['oz', 'Onza', 'oz', 0.028349523125],
+    ['arr', 'Arroba', '@', 12.5], ['car', 'Carga', 'carga', 125], ['tc', 'Tonelada corta (EE.UU.)', 'ton US', 907.18474]]],
+  vel: ['Velocidad', 'm/s', [['ms', 'Metro por segundo', 'm/s', 1], ['kmh', 'Kilómetro por hora', 'km/h', 1 / 3.6], ['mmin', 'Metro por minuto', 'm/min', 1 / 60],
+    ['mph', 'Milla por hora', 'mph', 0.44704], ['kn', 'Nudo', 'kn', 1852 / 3600], ['fts', 'Pie por segundo', 'pie/s', 0.3048]]],
+  cau: ['Caudal', 'm³/s', [['ls', 'Litro por segundo', 'L/s', 0.001], ['lmin', 'Litro por minuto', 'L/min', 0.001 / 60], ['m3s', 'Metro cúbico por segundo', 'm³/s', 1],
+    ['m3h', 'Metro cúbico por hora', 'm³/h', 1 / 3600], ['m3d', 'Metro cúbico por día', 'm³/día', 1 / 86400], ['gpm', 'Galón por minuto (EE.UU.)', 'gpm', 0.003785411784 / 60]]],
+  pre: ['Presión', 'Pa', [['psi', 'Libra por pulgada² (psi)', 'psi', LBF / IN2], ['mpa', 'Megapascal (N/mm²)', 'MPa', 1e6], ['kpa', 'Kilopascal (kN/m²)', 'kPa', 1000],
+    ['pa', 'Pascal', 'Pa', 1], ['kgcm2', 'Kilogramo-fuerza por cm²', 'kgf/cm²', 98066.5], ['tm2', 'Tonelada-fuerza por m²', 'tf/m²', 9806.65],
+    ['bar', 'Bar', 'bar', 1e5], ['atm', 'Atmósfera', 'atm', 101325], ['mca', 'Metro de columna de agua', 'm.c.a.', 9806.65], ['mmhg', 'Milímetro de mercurio', 'mmHg', 133.322387415]]],
+  fue: ['Fuerza', 'N', [['n', 'Newton', 'N', 1], ['kn', 'Kilonewton', 'kN', 1000], ['kgf', 'Kilogramo-fuerza', 'kgf', 9.80665], ['tf', 'Tonelada-fuerza', 'tf', 9806.65],
+    ['lbf', 'Libra-fuerza', 'lbf', LBF], ['kip', 'Kip (1000 lbf)', 'kip', LBF * 1000]]],
+  ang: ['Ángulos', '°', [['deg', 'Grado sexagesimal (decimal)', '°', 1], ['dms', 'Grados, minutos, segundos', '° ′ ″', 1], ['gon', 'Grado centesimal (gon)', 'gon', 0.9],
+    ['rad', 'Radián', 'rad', 180 / Math.PI], ['mil', 'Milésima artillera (6400)', 'mil', 360 / 6400], ['min', 'Minuto de arco', '′', 1 / 60], ['sec', 'Segundo de arco', '″', 1 / 3600]]],
+  pen: ['Pendiente', 'v/h', [['pct', 'Porcentaje', '%', { a: (x) => x / 100, b: (t) => t * 100 }], ['deg', 'Grados', '°', { a: (x) => Math.tan(x * Math.PI / 180), b: (t) => Math.atan(t) * 180 / Math.PI }],
+    ['pm', 'Por mil', '‰', { a: (x) => x / 1000, b: (t) => t * 1000 }], ['tal', 'Talud H : 1 (horizontal por 1 vertical)', 'H:1', { a: (x) => 1 / x, b: (t) => 1 / t }],
+    ['mm', 'Metros por metro', 'm/m', { a: (x) => x, b: (t) => t }], ['cmm', 'Centímetros por metro', 'cm/m', { a: (x) => x / 100, b: (t) => t * 100 }]]],
+  tem: ['Temperatura', '°C', [['c', 'Grado Celsius', '°C', { a: (x) => x, b: (t) => t }], ['f', 'Grado Fahrenheit', '°F', { a: (x) => (x - 32) * 5 / 9, b: (t) => t * 9 / 5 + 32 }],
+    ['k', 'Kelvin', 'K', { a: (x) => x - 273.15, b: (t) => t + 273.15 }]]]
+};
+const DEF = { lon: ['m', 'ft'], are: ['m2', 'cm2'], vol: ['m3', 'l'], mas: ['kg', 'lbc'], vel: ['kmh', 'ms'], cau: ['ls', 'm3h'], pre: ['psi', 'mpa'], fue: ['kn', 'kgf'], ang: ['dms', 'gon'], pen: ['pct', 'deg'], tem: ['c', 'f'] };
+const NC = st.cv = { cat: 'lon', a: 'm', b: 'ft', va: '', vb: '', side: 'a' };
+const U = (id) => CV[NC.cat][2].find((u) => u[0] === id);
+const toB = (u, x) => typeof u[3] === 'object' ? u[3].a(x) : x * u[3];
+const frB = (u, t) => typeof u[3] === 'object' ? u[3].b(t) : t / u[3];
+/* número limpio: hasta 10 cifras significativas, sin ceros de más ni notación científica en lo común */
+const cfmt = (v) => { if (!isFinite(v)) return '—'; if (v === 0) return '0'; const a = Math.abs(v); if (a >= 1e15 || a < 1e-9) return v.toExponential(6).replace('e', ' × 10^'); return Number(v.toPrecision(10)).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 12 }); };
+const val = (u, raw) => u[0] === 'dms' ? dmsParse(raw) : pn(raw);
+const show = (u, v) => u[0] === 'dms' ? (isFinite(v) ? (v < 0 ? '-' : '') + toDMS(Math.abs(v)) : '—') : cfmt(v);
+const nice = (k) => { const r = Math.round(k); return Math.abs(k - r) < 1e-9 * Math.max(1, Math.abs(k)); };
+const formula = (ua, ub) => {
+  const c = NC.cat;
+  if (c === 'tem') { const F = { 'c>f': '°F = °C × 9/5 + 32', 'f>c': '°C = (°F − 32) × 5/9', 'c>k': 'K = °C + 273.15', 'k>c': '°C = K − 273.15', 'f>k': 'K = (°F − 32) × 5/9 + 273.15', 'k>f': '°F = (K − 273.15) × 9/5 + 32' }; return F[ua[0] + '>' + ub[0]] || 'Es la misma unidad'; }
+  if (c === 'pen') return 'Pendiente = altura ÷ distancia horizontal. % = altura ÷ horizontal × 100 · grados = arctan(altura ÷ horizontal) · talud H:1 = horizontal ÷ altura';
+  if ((ua[0] === 'dms') !== (ub[0] === 'dms') && ua[3] === ub[3]) return 'Grados decimales = grados + minutos ÷ 60 + segundos ÷ 3600';
+  if (ua[0] === ub[0] || ua[3] === ub[3]) return 'Es la misma medida';
+  const k = ua[3] / ub[3];
+  if (k >= 1 || nice(k)) return `Multiplicar por ${cfmt(k)}`;
+  return nice(1 / k) ? `Dividir entre ${cfmt(1 / k)}` : `Multiplicar por ${cfmt(k)} (o dividir entre ${cfmt(1 / k)})`;
+};
+const opts = (sel) => CV[NC.cat][2].map((u) => `<option value="${u[0]}"${u[0] === sel ? ' selected' : ''}>${u[1]} (${u[2]})</option>`).join('');
+const cvRender = () => {
+  $('cvcat').innerHTML = Object.entries(CV).map(([id, c]) => `<button class="pt${id === NC.cat ? ' on' : ''}" data-cc="${id}" aria-pressed="${id === NC.cat}">${c[0]}</button>`).join('');
+  const ua = U(NC.a), ub = U(NC.b), t = (u) => u[0] === 'dms' ? ' data-t="ang"' : (NC.cat === 'tem' || NC.cat === 'pen') ? ' data-t="sgn"' : '';
+  $('cvbox').innerHTML =
+    `<div class="cvr"><input class="in" inputmode="none" readonly data-ck="a"${t(ua)} data-name="${ua[1]}" value="${NC.va}" placeholder="0" aria-label="Valor en ${ua[1]}"><select class="sel" data-cs="a" aria-label="Unidad de origen">${opts(NC.a)}</select></div>` +
+    `<button class="k op cvsw" data-cw="1" aria-label="Intercambiar unidades">⇅ Cambiar</button>` +
+    `<div class="cvr"><input class="in" inputmode="none" readonly data-ck="b"${t(ub)} data-name="${ub[1]}" value="${NC.vb}" placeholder="0" aria-label="Valor en ${ub[1]}"><select class="sel" data-cs="b" aria-label="Unidad de destino">${opts(NC.b)}</select></div>` +
+    `<div class="cvf"><b>Fórmula</b><span id="cvfm"></span></div>`;
+  cvUpdate();
+};
+const cvUpdate = () => {
+  const ua = U(NC.a), ub = U(NC.b), src = NC.side, us = src === 'a' ? ua : ub, ud = src === 'a' ? ub : ua;
+  const raw = src === 'a' ? NC.va : NC.vb, x = val(us, raw);
+  const act = document.querySelector('#cvbox .in.act');
+  const out = document.querySelector(`#cvbox [data-ck="${src === 'a' ? 'b' : 'a'}"]`);
+  let base = NaN, y = NaN;
+  if (raw !== '' && isFinite(x)) { base = toB(us, x); y = frB(ud, base); }
+  const txt = raw === '' ? '' : isFinite(y) ? show(ud, y) : '—';
+  if (src === 'a') NC.vb = txt === '—' ? '' : txt; else NC.va = txt === '—' ? '' : txt;
+  if (out && out !== act) out.value = txt;
+  $('cvfm').textContent = formula(ua, ub);
+  /* tabla: el valor escrito en todas las unidades del tipo */
+  if (raw === '' || !isFinite(base)) { $('cvtab').innerHTML = ''; return; }
+  $('cvtab').innerHTML = `<div class="card"><div class="ct">${raw} ${us[2]} equivale a</div><div class="scroll"><table class="cvt"><tbody>` +
+    CV[NC.cat][2].filter((u) => u[0] !== us[0]).map((u) => { const v = frB(u, base); return `<tr${u[0] === ud[0] ? ' class="on"' : ''}><td>${u[1]}</td><td class="r">${isFinite(v) ? show(u, v) : '—'} ${u[0] === 'dms' ? '' : u[2]}</td></tr>`; }).join('') +
+    `</tbody></table></div>${NC.cat === 'are' || NC.cat === 'lon' ? '<p class="note">Vara colombiana = 0.80 m. Fanegada, plaza y cuadra = 6400 m² (100 × 100 varas). En escrituras antiguas la vara puede ser de 0.8359 m: revise el área en m² de la escritura.</p>' : NC.cat === 'mas' ? '<p class="note">Libra colombiana = 500 g. Arroba = 12.5 kg (25 libras). Carga = 125 kg (10 arrobas).</p>' : NC.cat === 'pen' ? '<p class="note">Talud H:1 = metros horizontales por cada metro de altura (ej. talud 1.5:1). 100 % = 45°.</p>' : ''}</div>`;
+};
+NAV.conv = (c) => { if (c && CV[c]) { NC.cat = c; [NC.a, NC.b] = DEF[c]; NC.va = NC.vb = ''; NC.side = 'a'; } cvRender(); };
+RESET.conv = () => { NC.va = NC.vb = ''; NC.side = 'a'; cvRender(); };
+$('cvcat').addEventListener('click', (e) => { const b = e.target.closest('[data-cc]'); if (b) NAV.conv(b.dataset.cc); });
+/* cambiar: el número escrito queda arriba y se intercambian las unidades */
+$('cvbox').addEventListener('click', (e) => { if (e.target.closest('[data-cw]')) { if (NC.side === 'b') NC.va = NC.vb; [NC.a, NC.b] = [NC.b, NC.a]; NC.side = 'a'; if (!isFinite(val(U(NC.a), NC.va))) NC.va = ''; cvRender(); } });
+/* al cambiar una unidad, el número escrito se mantiene y se recalcula el otro */
+$('cvbox').addEventListener('change', (e) => { const s = e.target.closest('[data-cs]'); if (!s) return; NC[s.dataset.cs] = s.value; const k = NC.side === 'a' ? 'va' : 'vb'; if (!isFinite(val(U(NC[NC.side]), NC[k]))) NC[k] = ''; cvRender(); });
+$('cvbox').addEventListener('input', (e) => { const el = e.target.closest('[data-ck]'); if (!el) return; NC.side = el.dataset.ck; NC[el.dataset.ck === 'a' ? 'va' : 'vb'] = el.value; cvUpdate(); });
+cvRender();
+}
+
 /* teclado numérico propio: solo números, un punto, y según la casilla ° ′ ″ o ± */
 {
   const kp = $('kp'), g = $('kpg');
@@ -1608,7 +1740,7 @@ nRender();
     set(v);
   });
   /* al cambiar de pieza, de parte, de módulo o de pantalla se cierra */
-  document.addEventListener('click', (e) => { if (e.target.closest('[data-shape],[data-part],[data-lt],[data-go],[data-tt],[data-dm],[data-pt],[data-tm],[data-nt],[data-np],[data-vt],[data-vs],[data-ly],[data-clr]')) close(); }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-shape],[data-part],[data-lt],[data-go],[data-tt],[data-dm],[data-pt],[data-tm],[data-nt],[data-np],[data-vt],[data-vs],[data-ly],[data-clr],[data-cc],[data-cw]')) close(); }, true);
 }
 }
 

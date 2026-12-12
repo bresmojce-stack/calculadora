@@ -6,6 +6,7 @@ Calculadora para trabajo de topografía y obra en campo, hecha para el celular.
 - **Concreto**: cámaras, sardineles, losas y muros, con materiales.
 - **Coordenadas**: distancia y azimut, desplazar, área, replanteo y abscisado.
 - **Niveles**: paso de cambio, vías (rasante, estructura, cotas del eje) y terrazas.
+- **Conversiones**: longitud, área (incluye vara, fanegada, plaza, cuadra), volumen, masa (libra colombiana, arroba, carga), velocidad, caudal, presión (psi, MPa, kgf/cm²), fuerza, ángulos (° ′ ″, gon, milésimas), pendiente y temperatura.
 - **Modo sol** (claro, para pleno sol) y **modo sombra** (oscuro).
 - Teclado propio: solo punto decimal, nunca coma.
 - **Funciona sin internet** después de abrirla una vez.
