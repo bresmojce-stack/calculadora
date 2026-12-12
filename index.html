@@ -353,7 +353,7 @@ button{font:inherit;color:inherit}
     <div class="kpg" id="kpg"></div>
   </div>
   <div class="inst" id="inst" hidden><button class="k" id="instb">Instalar la app en este celular</button><div class="tag" id="instm"></div></div>
-  <div class="tag">Versión 57 · funciona sin internet · al abrir todo empieza en blanco</div>
+  <div class="tag">Versión 58 · funciona sin internet · al abrir todo empieza en blanco</div>
 </div>
 
 <script>
@@ -1371,7 +1371,7 @@ const nRender = () => {
       `<label><span>Ø tubería (pulgadas)</span><input class="in sm" inputmode="none" readonly data-ub="uD" data-name="Diámetro de la tubería (pulgadas)" value="${U.uD}" placeholder="—"></label></div></div>` +
       `<div class="ejeb">Bateas y distancia del <b>eje</b> de cámara a cámara, como en el plano</div>` +
       uf('uBi', 'BI', 'Batea inicial', 'red') + uf('uBf', 'BF', 'Batea final', 'blue') + uf('uL', 'D', 'Distancia eje a eje', 'ink') +
-      uf('uPp', 'P', 'Pendiente (+ baja)', 'green', '%', 'sgn') +
+      uf('uPp', 'P', 'Pendiente (+ sube, − baja)', 'green', '%', 'sgn') +
       `<p class="note" style="margin:0 4px">Deje vacío el dato que no tiene: se calcula con los otros tres y queda marcado <b style="color:var(--green)">calculado</b>. Con los 4, la app comprueba si cuadran.</p>` +
       camEd('i') + camEd('f') +
       uf('uCol', 'G', 'Colchón de grava', 'c3') + uf('uGr', 'T', 'Grueso del tubo (opcional)', 'muted') + uf('uBe', 'E', 'De batea a espigo (medido en obra)', 'c5') +
@@ -1416,16 +1416,16 @@ const nUpdate = () => {
   const w = []; let title = '', big = '', lines = [], svg = '', tbl = '';
   if (NV.tab === 'tub') {
     const U = NV.u, be = pr(U.uBe); let bi = pr(U.uBi), bf = pr(U.uBf), D = pr(U.uL), pp = pr(U.uPp);
-    /* como en Vías: con 3 de los 4 datos (bateas, distancia, pendiente + baja) sale el cuarto */
+    /* como en Vías: con 3 de los 4 datos (bateas, distancia, pendiente + sube, − baja) sale el cuarto: batea final = batea inicial + pendiente % ÷ 100 × distancia */
     const UK = [['uBi', 'batea inicial'], ['uBf', 'batea final'], ['uL', 'distancia'], ['uPp', 'pendiente']];
     const emp = UK.filter(([k]) => !isFinite(pr(U[k])));
     let tk = null, tv = NaN;
     if (emp.length === 1) {
       tk = emp[0][0];
-      if (tk === 'uBf') tv = bf = bi - pp / 100 * D;
-      else if (tk === 'uBi') tv = bi = bf + pp / 100 * D;
-      else if (tk === 'uPp') { if (D > 0) tv = pp = (bi - bf) / D * 100; }
-      else if (pp !== 0) tv = D = (bi - bf) / (pp / 100);
+      if (tk === 'uBf') tv = bf = bi + pp / 100 * D;
+      else if (tk === 'uBi') tv = bi = bf - pp / 100 * D;
+      else if (tk === 'uPp') { if (D > 0) tv = pp = (bf - bi) / D * 100; }
+      else if (pp !== 0) tv = D = (bf - bi) / (pp / 100);
       else w.push(bi === bf ? 'Con pendiente 0 y la misma batea, la distancia puede ser cualquiera.' : 'Con pendiente 0 nunca se llega a otra batea: no se puede sacar la distancia.');
       if (!isFinite(tv)) tk = null;
     }
@@ -1446,19 +1446,19 @@ const nUpdate = () => {
     if (falt.length || ![bi, bf, D].every(isFinite)) { if (falt.length) w.push(`Faltan: ${falt.join(', ')}. Con 3 de los 4 datos (batea inicial, batea final, distancia y pendiente) sale el cuarto.`); title = 'Pendiente real'; big = '—'; svg = note('Faltan bateas y distancia para dibujar'); }
     else if (D <= 0) { w.push('La distancia debe ser mayor que 0.'); title = 'Pendiente real'; big = '—'; svg = note('Revise la distancia'); }
     else {
-      const B = (x) => bi + (bf - bi) * x / D, p = (bi - bf) / D * 100, libre = D - pi - pf;
-      if (bf > bi) w.push('La batea final queda más alta que la inicial: el agua correría hacia la cámara inicial. Revise las bateas.');
+      const B = (x) => bi + (bf - bi) * x / D, p = (bf - bi) / D * 100, libre = D - pi - pf;
+      if (bf > bi) w.push('La batea final queda más alta que la inicial (pendiente positiva): el agua correría hacia la cámara inicial. Revise las bateas.');
       if (libre <= 0) w.push('Entre las paredes no queda espacio: revise la distancia y las medidas del eje a la pared.');
       if (col < 0 || gr < 0) w.push('El colchón y el grueso del tubo no pueden ser negativos.');
       title = U.uNm.trim() ? `Pendiente real · ${nm}` : 'Pendiente real del tramo'; big = `${f3(p)} %`;
       if (tk) lines.push(`<b style="font-size:17px">${UK.find((x) => x[0] === tk)[1].replace(/^./, (c) => c.toUpperCase())} calculada: ${f3(tv)}${tk === 'uPp' ? ' %' : ''}</b>`);
       else {
-        const d = p - pp, bfp = bi - pp / 100 * D;
+        const d = p - pp, bfp = bi + pp / 100 * D;
         if (Math.abs(d) < 0.0005) lines.push('<b style="font-size:17px">✓ Los 4 datos coinciden con el plano</b>');
         else { lines.push(`<b style="font-size:17px">✗ No coincide: pendiente ${f3(pp)} %, diferencia ${d > 0 ? '+' : '−'}${f3(Math.abs(d))} %</b>`); lines.push(`Con esa pendiente la batea final daría ${f3(bfp)} (diferencia ${f3(Math.abs(bfp - bf))} m). Para calcular un dato, bórrelo con C.`); }
       }
-      if (D < 0) w.push('La distancia sale negativa: revise las bateas y la pendiente (+ baja hacia la cámara final).');
-      lines.push(`Desnivel ${f3(bi - bf)} m en ${f3(D)} m`);
+      if (D < 0) w.push('La distancia sale negativa: revise las bateas y el signo de la pendiente (+ sube, − baja).');
+      lines.push(`Desnivel ${bf - bi >= 0 ? '+' : '−'}${f3(Math.abs(bf - bi))} m en ${f3(D)} m · ${Math.abs(bf - bi) < 0.0005 ? 'plano' : bf > bi ? 'sube' : 'baja'}`);
       if (libre > 0) lines.push(`Longitud libre entre paredes ${f3(libre)} m`);
       /* tabla cada 3 o 5 m desde el eje; se marcan las dos paredes */
       const I = U.uInt, xs = [[0, 'Eje ini']];
