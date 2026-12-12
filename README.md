@@ -5,7 +5,7 @@ Funciona en Android y iPhone, se adapta a cualquier pantalla y **trabaja sin int
 
 **Dirección de la app:** https://bresmojce-stack.github.io/calculadora/
 
-Versión actual: **58**
+Versión actual: **59**
 
 ---
 
@@ -140,6 +140,9 @@ El número de versión aparece abajo en la pantalla principal.
 
 ## Historial de cambios
 
+### Versión 59: ícono propio
+- Ícono nuevo: calculadora con casco de obra y retroexcavadora, en negro y amarillo.
+
 ### Versión 58: pendiente con signo en Tubería
 - La pendiente funciona como en el resto de la app: positiva sube (suma), negativa baja (resta).
 
@@ -215,7 +218,7 @@ Se construyó paso a paso según las pruebas en campo:
 | `manifest.webmanifest` | Nombre, ícono y colores para instalarla |
 | `sw.js` | Guarda la app en el celular para usarla sin internet |
 | `fonts/` | Letras de la app (Inter y Chivo Mono), guardadas para que se vean igual sin internet |
-| `icons/` | Íconos para Android, iPhone y el navegador |
+| `icons/` | Ícono de la app (calculadora con casco y retroexcavadora) en los tamaños para Android, iPhone y el navegador |
 | `.nojekyll` | Hace que GitHub Pages publique los archivos tal cual |
 
 ---
