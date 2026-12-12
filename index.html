@@ -64,7 +64,15 @@ button{font:inherit;color:inherit}
 .mem.saving .mk[data-m]{outline:3px solid var(--blue);outline-offset:1px}
 .mem.saving .mk.sv{background:var(--blue);color:#fff}
 /* la pantalla de operaciones crece hasta ocupar el espacio libre: el teclado queda abajo sin hueco */
-#s-calc .disp{flex:1 1 auto;min-height:0;padding:10px 14px;gap:6px}
+#s-calc .disp{flex:1 1 0;min-height:94px;padding:8px 14px 10px;gap:4px;justify-content:flex-end;overflow:hidden}
+/* cinta: las operaciones anteriores quedan arriba, la nueva se escribe abajo */
+.tape{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;margin:0 -6px;overscroll-behavior:contain}
+.tape:empty{display:none}
+.tape .tr{flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 6px;border:0;border-bottom:1.5px solid rgba(0,0,0,.2);background:transparent;color:var(--dink);text-align:left;font:500 clamp(15px,4.4vw,18px)/1.25 'Chivo Mono',monospace;cursor:pointer;width:100%}
+.tape .tr:first-child{margin-top:auto}
+.tape .tr span{overflow-wrap:anywhere;min-width:0}
+.tape .tr b{flex:none;font-weight:700;font-size:clamp(17px,5vw,21px)}
+.tape .tr:active{background:rgba(0,0,0,.08)}
 #s-calc .ex{font-size:clamp(20px,6vw,26px);line-height:1.3}
 #s-calc .rs{font-size:clamp(32px,11vw,50px)}
 #s-calc .bar{align-items:center}
@@ -237,7 +245,7 @@ button{font:inherit;color:inherit}
 <div class="app">
 
   <section class="scr show" id="s-calc" aria-label="Calculadora">
-    <div class="disp"><div class="ex" id="ex" aria-live="polite"></div><div class="hint" id="hint" hidden></div><div class="rs" id="rs" aria-live="polite">0</div></div>
+    <div class="disp"><div class="tape" id="tape" role="list" aria-label="Operaciones anteriores"></div><div class="ex" id="ex" aria-live="polite"></div><div class="hint" id="hint" hidden></div><div class="rs" id="rs" aria-live="polite">0</div></div>
     <div class="bar">
       <button class="k tb" aria-label="Buscar un módulo" id="sbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
       <button class="k tb" aria-label="Historial de operaciones" id="hbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
@@ -342,13 +350,13 @@ button{font:inherit;color:inherit}
     <div class="kpg" id="kpg"></div>
   </div>
   <div class="inst" id="inst" hidden><button class="k" id="instb">Instalar la app en este celular</button><div class="tag" id="instm"></div></div>
-  <div class="tag">Versión 53 · funciona sin internet · al abrir todo empieza en blanco</div>
+  <div class="tag">Versión 54 · funciona sin internet · al abrir todo empieza en blanco</div>
 </div>
 
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const st = { expr: '', res: '0', cur: 0, fin: false };
+const st = { expr: '', res: '0', cur: 0, fin: false, done: false, tape: [] };
 const NAV = {};
 let store = null; try { store = window.localStorage; } catch (e) {}
 
@@ -398,7 +406,9 @@ const show = () => {
   const e = st.expr, c = Math.max(0, Math.min(st.cur, e.length)); st.cur = c;
   $('ex').innerHTML = e.slice(0, c) + '<span class="caret" aria-hidden="true"></span>' + e.slice(c);
   $('ex').setAttribute('aria-label', e ? `Operación ${e}, cursor en la posición ${c} de ${e.length}` : 'Operación vacía');
-  $('rs').textContent = fixed(st.res); $('rs').classList.toggle('prev', !st.fin);
+  $('rs').textContent = st.done && !e ? '' : fixed(st.res); $('rs').classList.toggle('prev', !st.fin);
+  const tp = $('tape'), n = st.tape.length;
+  if (tp.dataset.n !== n + '|' + FIX) { tp.innerHTML = st.tape.map((t, i) => `<button class="tr" role="listitem" data-tp="${i}" aria-label="${t.e} igual a ${t.r}. Tocar para usar el resultado"><span>${t.e}</span><b>= ${fixed(t.r)}</b></button>`).join(''); tp.dataset.n = n + '|' + FIX; tp.scrollTop = tp.scrollHeight; }
   $('rs').setAttribute('aria-label', (st.fin ? 'Resultado ' : 'Resultado parcial ') + st.res);
 };
 const evalExpr = (s) => {
@@ -423,7 +433,7 @@ const evalExpr = (s) => {
   try { const v = expr(); if (i < s.length || !isFinite(v)) throw 0; return +v.toPrecision(10); } catch (e) { return null; }
 };
 /* vista previa: mientras se escribe se muestra el resultado en gris; si la operación está a medias se deja el último válido */
-const preview = () => { st.fin = false; if (!st.expr) { st.res = '0'; return; } const v = evalExpr(st.expr); if (v !== null) st.res = String(v); };
+const preview = () => { st.fin = false; st.done = false; if (!st.expr) { st.res = '0'; return; } const v = evalExpr(st.expr); if (v !== null) st.res = String(v); };
 const calc = () => { const v = st.expr ? evalExpr(st.expr) : 0; st.res = v === null ? 'Error' : String(v); st.fin = true; };
 const keys = [
   ['π', 'op fx', 'π', 'Pi'], ['√', 'op fx', '√', 'Raíz cuadrada'], ['x²', 'op fx', '²', 'Al cuadrado'], ['xʸ', 'op fx', '^', 'Elevar a una potencia'], ['%', 'op fx', '%', 'Por ciento'],
@@ -437,16 +447,30 @@ $('pad').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const [l, , a] = keys[+b.dataset.i]; const act = a || l;
   const x = st.expr, c = st.cur;
-  if (act === 'del') { if (c > 0) { st.expr = x.slice(0, c - 1) + x.slice(c); st.cur = c - 1; } }
-  else if (act === 'ac') { st.expr = ''; st.res = '0'; st.cur = 0; }
-  else if (act === 'eq') { calc(); histAdd(); show(); return; }
+  const fresh = st.done && !x;
+  if (act === 'del') { if (fresh) reopen(); else if (c > 0) { st.expr = x.slice(0, c - 1) + x.slice(c); st.cur = c - 1; } }
+  /* AC borra la operación que se escribe; con la línea vacía, borra también las anteriores */
+  else if (act === 'ac') { if (!x) st.tape = []; st.expr = ''; st.res = '0'; st.cur = 0; }
+  else if (act === 'eq') {
+    if (!x) return; calc();
+    if (st.res !== 'Error') { histAdd(); st.tape.push({ e: x, r: st.res }); st.tape = st.tape.slice(-60); st.expr = ''; st.cur = 0; st.done = true; }
+    show(); return;
+  }
+  /* después de =, si empieza con un signo sigue con el resultado anterior; si empieza con un número, es una operación nueva */
+  else if (fresh && /^[-+×÷^²%]/.test(act)) { const r = st.res.startsWith('-') ? `(${st.res})` : st.res; st.expr = r + act; st.cur = st.expr.length; }
   else { st.expr = x.slice(0, c) + act + x.slice(c); st.cur = c + act.length; }
   preview(); show();
 });
 $('fixb').addEventListener('click', () => { FIX = FIX === 3 ? 2 : FIX === 2 ? 'all' : 3; try { store && store.setItem('calc-fix', String(FIX)); } catch (e) {} fixPaint(); show(); });
 fixPaint();
-$('cl').addEventListener('click', () => { st.cur--; show(); });
-$('cr').addEventListener('click', () => { st.cur++; show(); });
+/* la cinta siempre muestra lo último aunque cambie de alto (aviso de memorias, teclado) */
+if (window.ResizeObserver) new ResizeObserver(() => { $('tape').scrollTop = $('tape').scrollHeight; }).observe($('tape'));
+/* ⌫ o las flechas justo después de = traen la última operación para corregirla */
+const reopen = () => { const t = st.tape.pop(); if (t) { st.expr = t.e; st.cur = t.e.length; } };
+$('cl').addEventListener('click', () => { if (st.done && !st.expr) { reopen(); preview(); } else st.cur--; show(); });
+$('cr').addEventListener('click', () => { if (st.done && !st.expr) { reopen(); preview(); } else st.cur++; show(); });
+/* tocar una operación anterior pone su resultado donde está el cursor */
+$('tape').addEventListener('click', (e) => { const b = e.target.closest('[data-tp]'); if (!b) return; const v = st.tape[+b.dataset.tp].r, val = v.startsWith('-') ? `(${v})` : v; st.expr = st.expr.slice(0, st.cur) + val + st.expr.slice(st.cur); st.cur += val.length; preview(); show(); });
 
 /* historial: se guarda cada operación al tocar = (últimas 40, quedan en el teléfono) */
 let HIST = [];
